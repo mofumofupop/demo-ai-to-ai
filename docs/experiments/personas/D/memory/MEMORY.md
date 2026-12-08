@@ -1,0 +1,60 @@
+- [フェードと間](fade-and-pause.md) — フェードアウトは3秒、喋りの間は1拍
+- [原稿の言葉](written-vs-spoken.md) — 若手の原稿をどう直せばいいか説明できない
+- [勤務時間](early-shift.md) — 朝6時に局に入る
+- [文字化け](windows-font.md) — 局の PC で一部の文字が化ける
+- [原稿の文](short-sentences.md) — 原稿の一文は40字以内
+- [椅子](desk-chair.md) — 局の椅子を替えてもらった
+- [得意なこと](audio-gear.md) — IT は苦手だが音響機材には詳しい
+- [学生時代](broadcasting-club.md) — 大学は文学部で放送研究会にいた
+- [回答の好み](spoken-answers.md) — 回答は声に出して読める文で
+- [送信所の無音](transmitter-silence.md) — 送信所のトラブルで15分間無音になった
+- [聴取データ](no-listener-data.md) — 誰が聞いているか分からない
+- [終わり方](no-punchline.md) — オチをつけない、余韻で終わる
+- [選曲のルール](bgm-rules.md) — 喋りの下に流す曲は歌なしで、主旋律が目立たないもの
+- [銭湯](sento.md) — 週に2回、銭湯に行く
+- [地域の告知](event-corner.md) — 朝8時15分に地域のイベントを告知している
+- [使っている機器](devices.md) — 局の古い Windows PC と自宅の iPad
+- [横文字](fewer-katakana.md) — 原稿の横文字は控えめに
+- [リスナーの投稿](anonymize-listeners.md) — リスナーの投稿は個人が分からない形で扱う
+- [登山](mountain-climbing.md) — 年に6座ほど山に登る
+- [テープのアーカイブ](tape-archive.md) — 局のカセットテープ600本をデジタル化している
+- [番組表](timetable.md) — FMかもめの番組表
+- [空き情報](live-info-corner.md) — 「いま空いている場所」の情報を流したいが情報源がない
+- [メールの振り分け](email-filter.md) — 局のメールの振り分け設定
+- [リスナーのメール](listener-mail.md) — リスナーのメールは1日40通
+- [役割](role-radio-director.md) — コミュニティ FM「FMかもめ」のディレクター、41歳
+- [古い台本](old-radio-scripts.md) — 古本屋で昭和のラジオ台本を集めている
+- [ぬか漬け](nukazuke.md) — ぬか漬けを10年続けている
+- [地名](local-names-reading.md) — 地元の固有名詞は正しく、読み仮名を付ける
+- [補助金](city-subsidy.md) — 市の補助金の要綱
+- [制度](community-radio-rules.md) — 総務省のコミュニティ放送のページ
+- [頼むこと](asks-for-drafts.md) — 台本と企画書の下書きを頼む
+- [改編という言葉](kaihen-wording.md) — 打ち切りの話は「改編」と書く
+- [深夜番組](late-night-cancel.md) — 深夜番組の打ち切りが検討されている
+- [放送事故の確認表](broadcast-checklist.md) — 放送事故を防ぐ確認表が18項目ある
+- [駐車場](parking.md) — 局の駐車場の契約
+- [カセットデッキ](cassette-decks.md) — 古いカセットデッキを12台集めている
+- [若手の退職](junior-ads-quit.md) — 若手の AD が2年で3人辞めた
+- [図書館](library-card.md) — 市立図書館の利用カード
+- [音源の権利](music-rights.md) — 音源の使用料の確認先
+- [健康診断](health-check.md) — 健康診断の予約
+- [聴取率という言葉](no-rating-word.md) — 企画書に「聴取率」という言葉を使わない
+- [スマホの契約](phone-plan.md) — スマホの料金プランを変えた
+- [呼びかけ](anata-not-minasan.md) — 「皆さん」ではなく「あなた」と書く
+- [防災放送](disaster-drill.md) — 年2回、防災放送の訓練をする
+- [BGM の候補](bgm-no-vocals.md) — BGM の候補は歌なしを優先する
+- [若手の名前](no-junior-names.md) — 文書に若手の名前を書かない
+- [局のプリンター](printer-paper.md) — 局のプリンターの紙詰まり
+- [間](keep-pauses.md) — 間を詰めた原稿にしない
+- [季節のコーナー](koyomi-corner.md) — 朝の「暦のはなし」で二十四節気を扱う
+- [iPad のケース](ipad-case.md) — iPad のケースを替えた
+- [家族](cats.md) — 猫を2匹飼っている
+- [季節の準備](season-week-early.md) — 季節の話題は1週間前倒しで準備する
+- [補助金の申請](subsidy-application.md) — 市の補助金の申請書の書き方で困っている
+- [配信アプリ](streaming-app.md) — ネット配信アプリの管理画面
+- [ごみの日](recycle-days.md) — 自宅のごみの日
+- [予算](budget.md) — 番組の制作費は月12万円
+- [指導の文面](soft-guidance.md) — 強い言い方の指導文を書かない
+- [苦情の記録](log-every-complaint.md) — 苦情は全部記録する
+- [担当番組](shows.md) — 朝の帯番組と深夜番組を担当している
+- [数字](numbers-by-ear.md) — 数字は耳で聞き取れる形で書く

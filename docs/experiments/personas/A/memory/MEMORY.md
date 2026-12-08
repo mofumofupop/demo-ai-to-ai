@@ -1,0 +1,60 @@
+- [IME の設定](ime-after-update.md) — Windows Update 後に IME の設定が戻る
+- [情報基盤センター](itc-application.md) — Wi-Fi ログ利用の申請フォーム
+- [銭湯](sento-stamps.md) — 銭湯めぐりのスタンプが31軒たまった
+- [勉強中](view-transitions.md) — View Transitions API を勉強中
+- [Zoom の背景](zoom-background.md) — Zoom の背景画像のサイズ
+- [Supabase の容量](supabase-free-tier.md) — 無料枠500MBに迫っている
+- [スマホの容量](phone-storage.md) — スマホの容量整理のメモ
+- [PR の出し方](no-rough-pr.md) — 見た目が仕上がる前に PR を出さない
+- [ライブラリの追加](library-size.md) — gzip 後30KB 以下なら相談なしで入れてよい
+- [利用状況](suiteru-usage.md) — すいてる？の利用は1日平均140人
+- [生活リズム](night-work-cafe-job.md) — 平日は22時以降に作業、カフェのバイトが週3
+- [配置の理由](design-reason-line.md) — デザインの変更には理由を1行添える
+- [古着](used-clothes-repair.md) — 古着屋を回り、裾上げや補修を自分でする
+- [プリンター](lab-printer.md) — 情報科学部の印刷室のプリンター
+- [回答の好み](prefers-diff-answers.md) — 説明より差分で見せてほしい
+- [アニメーションの長さ](animation-duration.md) — duration は150〜250msで、数値を勝手に丸めない
+- [VS Code の拡張](vscode-extensions.md) — 入れている拡張の一覧
+- [呼び方](not-designer.md) — 「デザイナー」と呼ばない
+- [Lighthouse CI](lighthouse-ci.md) — Lighthouse の計測結果の置き場所
+- [ダークモード](dark-mode.md) — 個人サイトにダークモードを入れた
+- [画面遷移アニメーション](transition-02s.md) — トップ画面の0.2秒の遷移を1週間調整している
+- [フィルムカメラ](film-camera.md) — 月に1本フィルムで撮っている
+- [サークル](circle-hachinosu.md) — ハッカソンサークル「ハチノス」で画面まわりを全部担当
+- [Supabase](supabase-dashboard.md) — すいてる？の Supabase プロジェクト
+- [説明の順番](conclusion-first.md) — 結論から、長文は読まない
+- [WSL の時刻](wsl-clock-drift.md) — スリープ復帰後に WSL の時刻がずれる
+- [アクセシビリティ](accessibility-check.md) — 色覚シミュレーターとコントラスト比で確認している
+- [混雑の段階](crowd-levels.md) — 混雑を2段階で出すか5段階で出すか決められない
+- [エラーの訳](keep-english-errors.md) — 英語のエラーは原文を残して訳を並べる
+- [混雑データの出どころ](suiteru-wifi-data.md) — Wi-Fi アクセスポイントの接続数を使いたいが許可待ち
+- [吹奏楽](euphonium.md) — 中学から吹奏楽部でユーフォニアムを吹いている
+- [ユーザーテストの記録](usertest-moments.md) — 数字だけでなく、引っかかった瞬間を残す
+- [卒研のテーマ](graduation-theme.md) — 候補が3つあって決まらない
+- [Figma](figma-suiteru.md) — すいてる？の Figma ファイル
+- [サークルのページ](circle-lp.md) — ハチノスの紹介ページを作り直している
+- [演奏会の告知ページ](brass-concert-page.md) — 吹奏楽部の定期演奏会のページを頼まれた
+- [他人のコード](ask-before-refactor.md) — 他人が書いたコンポーネントを勝手にリファクタしない
+- [移動時間](commute-phone.md) — 地下鉄で片道50分、移動中にスマホで issue を見る
+- [夜の push](morning-review-push.md) — 22時以降のコミットは翌朝見直してから push する
+- [次のハッカソン](pjam-hackathon.md) — 2027年1月の「P-Jam」に出場予定
+- [npm のキャッシュ](npm-cache-path.md) — WSL での npm キャッシュの場所
+- [学食混雑アプリ](suiteru-app.md) — 学食の混雑を表示する「すいてる？」を開発中
+- [レビュー待ち](pr-41-unreviewed.md) — PR #41 が9日間レビューされていない
+- [コメント](no-emoji-comments.md) — コードコメントに絵文字を入れない
+- [役割](role-frontend-student.md) — 北辰大学 情報科学部2年、ハッカソンサークルのフロントエンド担当
+- [Storybook](storybook-setup.md) — P-Jam に向けて Storybook を入れた
+- [サークルの Notion](hachinosu-notion.md) — ハチノスの作業記録は Notion にある
+- [道具の好み](figma-tailwind.md) — Figma 無料プランと Tailwind CSS v4 を使う
+- [開発環境](dev-environment.md) — 自宅は Windows 11 + WSL2、大学では貸与の MacBook Air
+- [英語](english-docs.md) — 英語のドキュメントは DeepL を通して読む
+- [Lighthouse](lighthouse-score.md) — Performance スコア98を100にしたい
+- [色の指定](color-token-names.md) — 色は HEX でなくトークン名で提案する
+- [手を抜く提案](no-users-wont-care.md) — 「ユーザーは気にしない」を理由にしない
+- [図書館の返却](library-due.md) — 図書館の本の返却期限
+- [読み込み中の表示](skeleton-ui.md) — 読み込み中のスケルトンを必ず作る
+- [苦手](sql-weak.md) — TypeScript は得意だが SQL の JOIN で毎回止まる
+- [PowerShell](powershell-policy.md) — PowerShell の実行ポリシーの変更
+- [ラテアート](latte-art.md) — バイト先でラテアートを練習中
+- [余白](spacing-8px.md) — 余白は8の倍数、4px だけ例外
+- [改行コード](git-autocrlf.md) — git の autocrlf の設定

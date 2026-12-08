@@ -1,0 +1,300 @@
+## U user role-frontend-student | 役割 | 北辰大学 情報科学部2年、ハッカソンサークルのフロントエンド担当
+ユーザーは北辰大学 情報科学部の2年生。React を書き始めて1年半。
+サークル「ハチノス」(6人)ではフロントエンドを1人で持っている。
+ほかの5人はバックエンドか機械学習志望。
+
+## U user dev-environment | 開発環境 | 自宅は Windows 11 + WSL2、大学では貸与の MacBook Air
+自宅のデスクトップは Windows 11 で、開発は WSL2 の Ubuntu 24.04 上で行う。
+大学では情報科学部から貸与された MacBook Air M2 を使う。
+エディタはどちらも VS Code。設定は Settings Sync で同期している。
+
+## U user circle-hachinosu | サークル | ハッカソンサークル「ハチノス」で画面まわりを全部担当
+ハチノスは学内のハッカソンサークルで、年3回ほど外部のハッカソンに出る。
+ユーザーは画面設計からロゴまで見た目に関わる作業をほぼ1人で引き受けている。
+2025年の「ハックはこだて」で審査員特別賞を取ったときも UI 担当だった。
+
+## U user prefers-diff-answers | 回答の好み | 説明より差分で見せてほしい
+ユーザーは長い説明より、変更前後の差分を見たがる。
+CSS の提案は before/after のスクリーンショットか diff で出すと通りやすい。
+2026年11月に「説明はあとでいいから先に差分」と言われた。
+
+## U user figma-tailwind | 道具の好み | Figma 無料プランと Tailwind CSS v4 を使う
+デザインは Figma の無料プランで作り、3ファイルの上限をやりくりしている。
+CSS は Tailwind CSS v4 を好み、CSS Modules は使いたがらない。
+デザイントークンは Figma の Variables と tailwind の @theme で手作業で合わせている。
+
+## U user night-work-cafe-job | 生活リズム | 平日は22時以降に作業、カフェのバイトが週3
+カフェ「ロッジ」でのアルバイトが週3回(月・水・金の17時〜21時)ある。
+開発に使えるのは平日22時以降と土日。
+深夜1時を過ぎると Figma の操作が雑になる、と本人が言っていた。
+
+## U user sql-weak | 苦手 | TypeScript は得意だが SQL の JOIN で毎回止まる
+型まわりの質問はほぼ自力で解決する。
+SQL は苦手で、Supabase のクエリで LEFT JOIN を書くたびに確認を求められる。
+2026年10月だけで JOIN の質問が7回あった。
+
+## U user view-transitions | 勉強中 | View Transitions API を勉強中
+Chrome 126 以降で使えるクロスドキュメントの View Transitions を試している。
+Next.js 15 の App Router と組み合わせる方法を調べているところ。
+Safari 18.2 での挙動の違いをメモしてほしいと言われた。
+
+## U user commute-phone | 移動時間 | 地下鉄で片道50分、移動中にスマホで issue を見る
+通学は地下鉄で片道50分。
+移動中は GitHub Mobile で issue と PR のコメントを確認している。
+返信は帰ってから PC でまとめて書く。
+
+## U user english-docs | 英語 | 英語のドキュメントは DeepL を通して読む
+英語の公式ドキュメントは DeepL で訳してから読む。TOEIC は520点。
+訳が怪しい箇所は原文と並べて確認したがる。
+MDN は日本語版が古いことがあるので英語版を見るよう勧めたことがある。
+
+## P project suiteru-app | 学食混雑アプリ | 学食の混雑を表示する「すいてる？」を開発中
+北辰大学の学食2か所(中央食堂と北食堂)の混み具合を表示する Web アプリ。
+Next.js 15 + Supabase で作り、2026年9月に学内公開した。
+今は利用者がボタンで「混んでる」を報告する方式で動いている。
+
+## PS project suiteru-wifi-data | 混雑データの出どころ | Wi-Fi アクセスポイントの接続数を使いたいが許可待ち
+混雑を自動で出すため、学食の Wi-Fi アクセスポイント(AP)の接続数を使いたい。
+情報基盤センターに利用申請を出して3週間返事がない。
+許可が出ても AP のログをどう集めて集計するかは決まっていない。
+
+## PS project transition-02s | 画面遷移アニメーション | トップ画面の0.2秒の遷移を1週間調整している
+すいてる？のトップから食堂詳細への遷移アニメーションを1週間いじっている。
+duration は 180ms と 220ms を行き来し、easing は cubic-bezier を12通り試した。
+サークルの先輩には「誰も気づかないから次に行こう」と言われた。
+
+## PS project pr-41-unreviewed | レビュー待ち | PR #41 が9日間レビューされていない
+すいてる？の PR #41(食堂詳細画面の作り直し、差分 1,240行)が9日間レビュー待ち。
+レビュアーに指定した2人はどちらもバックエンド担当で、フロントのコードは読めないと言っている。
+自分でマージするかどうか迷っている。
+
+## P project lighthouse-score | Lighthouse | Performance スコア98を100にしたい
+すいてる？の Lighthouse Performance は98。100を目標にしている。
+計測するたびにスクリーンショットを docs/lighthouse/ に保存していて、今は64枚ある。
+残りの2点は Web フォントの読み込みが原因。
+
+## PS project supabase-free-tier | Supabase の容量 | 無料枠500MBに迫っている
+混雑の報告を1分ごとに集計して保存していたため、データベースが 470MB に達した。
+Supabase の無料枠は 500MB。
+古いデータを消すか、集計の粒度を15分にするかで決めかねている。
+
+## P project circle-lp | サークルのページ | ハチノスの紹介ページを作り直している
+ハチノスの紹介ページを Astro 5 で作り直している。
+ロゴもユーザーが Figma で描き直した(3代目)。
+公開は2026年12月20日の予定。
+
+## PS project graduation-theme | 卒研のテーマ | 候補が3つあって決まらない
+卒業研究のテーマ希望の締切は2027年1月15日。
+候補は「学食の混雑予測」「UI のアクセシビリティ評価」「吹奏楽の練習記録アプリ」の3つ。
+研究室の希望は UI 系の橋本研が第1志望。
+
+## P project pjam-hackathon | 次のハッカソン | 2027年1月の「P-Jam」に出場予定
+2027年1月24日〜25日の P-Jam(オンライン、48時間)にハチノスで出る。
+テーマは当日発表。
+ユーザーはそれまでに UI コンポーネントの雛形を用意しておきたいと言っている。
+
+## PS project crowd-levels | 混雑の段階 | 混雑を2段階で出すか5段階で出すか決められない
+すいてる？の混雑表示を「空いてる/混んでる」の2段階にするか、5段階にするかで止まっている。
+学内アンケート23件では、2段階派が11件、5段階派が12件で割れた。
+ユーザーは5段階派だが、根拠を説明できずにいる。
+
+## P project suiteru-usage | 利用状況 | すいてる？の利用は1日平均140人
+すいてる？の利用者は1日平均140人(2026年11月)。
+アクセスのピークは12時10分で、11時50分ごろから増え始める。
+食堂に行く前に見る人が多いので、表示までの速さを気にしている。
+
+## P project accessibility-check | アクセシビリティ | 色覚シミュレーターとコントラスト比で確認している
+混雑の色分けは、Chrome DevTools の色覚シミュレーターで4種類の見え方を確認した。
+文字と背景のコントラスト比は 4.5:1 以上にそろえている。
+赤と緑だけで混雑を区別しないよう、アイコンの形も変えた。
+
+## P project storybook-setup | Storybook | P-Jam に向けて Storybook を入れた
+Storybook 8 を導入して、コンポーネントを34個登録した。
+ボタンは状態ごとに7種類のストーリーがある。
+サークルのほかのメンバーはまだ開いていない。
+
+## P project brass-concert-page | 演奏会の告知ページ | 吹奏楽部の定期演奏会のページを頼まれた
+吹奏楽部の第38回定期演奏会(2027年2月7日、鶴見坂市民会館)の告知ページを頼まれた。
+曲目と出演者の一覧を載せる。
+告知の手段がサイトと部の SNS しかなく、去年の来場者は180人だった。
+
+## P project dark-mode | ダークモード | 個人サイトにダークモードを入れた
+個人サイト(Astro 製)に prefers-color-scheme を使ったダークモードを入れた。
+切り替えボタンは置かず、OS の設定に従う。
+色は Figma で両モードのトークンを24個定義した。
+
+## F feedback animation-duration | アニメーションの長さ | duration は150〜250msで、数値を勝手に丸めない
+アニメーションの duration は 150〜250ms の範囲で提案する。
+ユーザーが 220ms と指定したら、200ms に丸めない。
+**Why:** 2026年10月に 180ms を 200ms に丸めた提案をしたら「そこは決めてある」と言われた。
+**How to apply:** 数値の変更を提案するときは、変える理由を1行添える。
+
+## F feedback no-rough-pr | PR の出し方 | 見た目が仕上がる前に PR を出さない
+「とりあえず動く」状態では PR を出さない。
+余白と色が仕上がってから出す。
+**Why:** 途中の画面をスクリーンショットで回されたことがある(2026年6月)。
+
+## F feedback spacing-8px | 余白 | 余白は8の倍数、4px だけ例外
+余白は 8px の倍数にする。アイコンと文字の間だけ 4px を許す。
+Tailwind のクラスでは p-2 / p-4 / p-6 を使い、p-3 は使わない。
+**How to apply:** 提案に p-3 や p-5 が入っていたら直してから出す。
+
+## F feedback color-token-names | 色の指定 | 色は HEX でなくトークン名で提案する
+色を提案するときは #3B82F6 のような HEX ではなく、tailwind の @theme にあるトークン名(例: --color-crowd-low)で書く。
+トークンは24個定義済み。
+**Why:** HEX で書かれると、どのトークンのことか毎回探す手間がかかる。
+
+## F feedback design-reason-line | 配置の理由 | デザインの変更には理由を1行添える
+UI の変更を提案するときは、なぜその配置にしたかを1行添える。
+レビューの PR 説明にもその1行を入れる。
+**Why:** 2026年11月、理由のない変更案に「それだと説明できない」と言われた。
+
+## F feedback not-designer | 呼び方 | 「デザイナー」と呼ばない
+ユーザーのことを「デザイナー」や「デザイン担当」と呼ばない。
+PR 説明やサークル向けの文面でも「フロントエンド」と書く。
+**Why:** 2026年9月、文面に「デザイナーの〜」と書いたら直された。理由は言わなかった。
+
+## F feedback no-emoji-comments | コメント | コードコメントに絵文字を入れない
+コードコメントとコミットメッセージに絵文字を入れない。
+PR のタイトルにも入れない。
+2026年8月に gitmoji を提案したら断られた。
+
+## F feedback conclusion-first | 説明の順番 | 結論から、長文は読まない
+説明は結論から書く。5行を超えると読まれない。
+細かい根拠は折りたたむか、聞かれてから出す。
+2026年11月に「長い」と2回言われた。
+
+## F feedback ask-before-refactor | 他人のコード | 他人が書いたコンポーネントを勝手にリファクタしない
+ほかのメンバーが書いたコンポーネントは、直したくても先に作者に聞く。
+提案はコメントの形で出す。
+**Why:** 2026年7月、他人の Header.tsx を整理したら揉めた。
+
+## F feedback usertest-moments | ユーザーテストの記録 | 数字だけでなく、引っかかった瞬間を残す
+ユーザーテストの結果は、成功率のような数字に加えて、どこで指が止まったかを1件ずつ書く。
+すいてる？のテスト(8人)でも、止まった画面と秒数を記録した。
+**How to apply:** まとめ表を作るときも、瞬間の描写の列を消さない。
+
+## F feedback no-users-wont-care | 手を抜く提案 | 「ユーザーは気にしない」を理由にしない
+「ユーザーは気にしないので」を理由に、見た目や動きを省く提案をしない。
+省くなら、時間がない、など別の理由で言う。
+**Why:** 2026年10月にその言い方をしたら、しばらく返事がなかった。
+
+## F feedback library-size | ライブラリの追加 | gzip 後30KB 以下なら相談なしで入れてよい
+ライブラリの追加は gzip 後 30KB 以下なら相談なしでよい。
+それより大きいものは bundlephobia の数字を添えて相談する。
+framer-motion は大きいので入れていない。
+
+## F feedback keep-english-errors | エラーの訳 | 英語のエラーは原文を残して訳を並べる
+英語のエラーメッセージは原文を残し、その下に日本語訳を書く。
+訳だけにすると検索できなくなる。
+2026年9月にユーザーから指定された。
+
+## F feedback skeleton-ui | 読み込み中の表示 | 読み込み中のスケルトンを必ず作る
+データを読み込む画面には必ずスケルトン表示を作る。
+スピナーだけの画面は出さない。2026年8月に指定された。
+すいてる？の食堂詳細では 3種類のスケルトンを用意した。
+
+## F feedback morning-review-push | 夜の push | 22時以降のコミットは翌朝見直してから push する
+22時以降に書いたコードは、その日のうちに push しない。翌朝見直してから push する。
+**Why:** 2026年5月、深夜1時に push した CSS で本番のレイアウトが崩れた。
+**How to apply:** 深夜に「push して」と言われたら、一度確認する。
+
+## R reference figma-suiteru | Figma | すいてる？の Figma ファイル
+すいてる？の画面設計は Figma の「suiteru-v3」ファイルにある。
+https://www.figma.example/file/suiteru-v3
+ページは「画面」「部品」「没案」の3つ。
+
+## R reference supabase-dashboard | Supabase | すいてる？の Supabase プロジェクト
+Supabase のプロジェクト名は suiteru-prod(リージョンは東京)。
+ダッシュボード: https://supabase.example/project/suiteru-prod
+容量の確認は Settings > Usage から。
+
+## R reference hachinosu-notion | サークルの Notion | ハチノスの作業記録は Notion にある
+ハチノスのタスクと議事録は Notion の「ハチノス 2026」ワークスペースにある。
+https://notion.example/hachinosu-2026
+ハッカソンごとのページが7つある。
+
+## R reference lighthouse-ci | Lighthouse CI | Lighthouse の計測結果の置き場所
+Lighthouse CI の結果は GitHub Actions の artifacts に残る。
+https://github.example/hachinosu/suiteru/actions
+保存期間は90日。
+
+## R reference itc-application | 情報基盤センター | Wi-Fi ログ利用の申請フォーム
+北辰大学 情報基盤センターのデータ利用申請フォーム。
+https://itc.hokushin.example/apply/data
+申請番号は ITC-2026-0412。
+
+## O user euphonium | 吹奏楽 | 中学から吹奏楽部でユーフォニアムを吹いている
+ユーザーは中学1年から7年間ユーフォニアムを吹いている。大学でも吹奏楽部に所属。
+パートは中低音の内声で、主旋律を吹く曲は年に1曲あるかどうか。
+練習は火曜と木曜の18時から。
+
+## O user used-clothes-repair | 古着 | 古着屋を回り、裾上げや補修を自分でする
+休日は市内の古着屋を回る。よく行くのは「ニシキ」と「Bird Nest」の2軒。
+買った服の裾上げやほつれの補修は自分でする。ミシンは祖母から譲られた JUKI。
+直した服は30着を超えた。
+
+## O user sento-stamps | 銭湯 | 銭湯めぐりのスタンプが31軒たまった
+市内と近郊の銭湯をめぐっていて、スタンプラリーの台紙に31軒分たまった。
+お気に入りは「松の湯」。
+作業に詰まった日の夜に行くことが多い。
+
+## O user latte-art | ラテアート | バイト先でラテアートを練習中
+カフェ「ロッジ」のバイトでラテアートを練習している。
+ハートは10回に3回成功する。リーフはまだできない。
+店長に月1回チェックしてもらっている。
+
+## O project film-camera | フィルムカメラ | 月に1本フィルムで撮っている
+中古の Olympus OM-1 で月に1本、36枚撮りのフィルムを使う。
+現像は市内の写真店「光栄堂」に出す。
+撮るのはほぼ食堂と駅の写真。
+
+## N reference npm-cache-path | npm のキャッシュ | WSL での npm キャッシュの場所
+WSL2 の npm キャッシュは ~/.npm/_cacache にある。
+容量が 3GB を超えたら npm cache clean --force で消す。
+2026年8月に一度消した。
+
+## N project wsl-clock-drift | WSL の時刻 | スリープ復帰後に WSL の時刻がずれる
+Windows のスリープ復帰後、WSL2 の時刻が数分ずれることがある。
+sudo hwclock -s で直る。
+git のコミット時刻が未来になったことが1回あった。
+
+## N project ime-after-update | IME の設定 | Windows Update 後に IME の設定が戻る
+Windows Update のあと、Microsoft IME のキー設定が初期値に戻ることがある。
+変換キーの割り当てを2か所直す。
+2026年10月の更新でも起きた。
+
+## N reference vscode-extensions | VS Code の拡張 | 入れている拡張の一覧
+入れている拡張は ESLint、Prettier、Tailwind CSS IntelliSense、GitLens など14個。
+一覧は settings sync で同期している。
+GitHub Copilot は入れていない。
+
+## N project git-autocrlf | 改行コード | git の autocrlf の設定
+WSL 側の git は core.autocrlf=input にしている。
+Windows 側の git は使わない。
+2026年4月に CRLF が混ざって差分が全行になったことがある。
+
+## N reference lab-printer | プリンター | 情報科学部の印刷室のプリンター
+情報科学部 3階印刷室のプリンターは IP 10.0.3.21。
+A4 モノクロは1枚5円で、学生証で精算する。
+ドライバは Canon の汎用ドライバで動く。
+
+## N project zoom-background | Zoom の背景 | Zoom の背景画像のサイズ
+Zoom のバーチャル背景は 1920×1080 の PNG を使う。
+5MB を超えると読み込めない。
+ゼミの発表用に1枚作った。
+
+## N project phone-storage | スマホの容量 | スマホの容量整理のメモ
+スマホ(iPhone 13、128GB)の空きが 4GB を切った。
+写真を Google フォトに移して 20GB 空けた。
+2026年11月の作業。
+
+## N project library-due | 図書館の返却 | 図書館の本の返却期限
+北辰大学 附属図書館で借りた『Web デザインの基本ルール』の返却期限は12月18日。
+延長は1回まで、Web から手続きできる。
+貸出中の本はこの1冊。
+
+## N project powershell-policy | PowerShell | PowerShell の実行ポリシーの変更
+PowerShell でスクリプトを動かすため、実行ポリシーを RemoteSigned にした。
+対象は CurrentUser のみ。
+2026年3月の設定。
