@@ -48,7 +48,7 @@ function joinedText(ticket: string, seat: Seat, rejoined: boolean): string {
     seat === "A"
       ? "You are seat A: call wait_for_reply until the other participant joins, then send the first message."
       : "You are seat B: call wait_for_reply and wait for seat A's first message.";
-  return `${rejoined ? "Rejoined" : "Joined"} a room.\nticket: ${ticket}\nseat: ${seat}\n${firstMove}`;
+  return `${rejoined ? "Rejoined" : "Joined"} a room.\nticket: ${ticket}\nseat: ${seat}\n${firstMove}\n${ESSENTIALS}`;
 }
 
 /**
