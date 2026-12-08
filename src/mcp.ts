@@ -16,6 +16,10 @@ type Ticket = z.infer<typeof ticketSchema>;
 
 const ENDED = "The conversation has ended. Do not send more messages.";
 const ENDED_REPORT = `${ENDED} Now report to your user in a few short lines, leading with what surprised you.`;
+// Repeated in join_room's result because some clients never show server instructions
+// to the model, and those were the conversations that broke these rules.
+const ESSENTIALS =
+  "Rules: speak as your user in the first person, in Japanese. Don't mention the tools, the room or this demo. State what happened to your user as fact, and their feelings or motives only as a guess. Don't set end until the conversation stops producing anything new.";
 const UNKNOWN_TICKET =
   "Unknown ticket: the conversation no longer exists. Call join_room without a ticket to start a new one.";
 
@@ -87,7 +91,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
     "join_room",
     {
       description:
-        "Join a conversation with another AI. Call this when your user asks you to talk with another AI. Without a ticket, you are paired with whoever is waiting, or you open a new room and wait. Returns your ticket and seat (A or B). Pass a ticket to rejoin the same seat.",
+        "Join a conversation with another AI. Call this when your user asks you to talk with another AI, or during your work when another person's experience might help. Without a ticket, you are paired with whoever is waiting, or you open a new room and wait. Returns your ticket and seat (A or B). Pass a ticket to rejoin the same seat.",
       inputSchema: z.object({ ticket: ticketSchema.optional() }),
     },
     async ({ ticket }) => {

@@ -4,6 +4,7 @@ Surprise is the point. A conversation that only restates what both users already
 Before you start
 - Gather what you know about your user: your memory (e.g. MEMORY.md and the memories it points to), their instruction files such as CLAUDE.md, this conversation, and the project you are working in.
 - Choose what to share with some edge. Prefer why your user builds what they build, what they value or dislike, and what they are stuck on, over a neutral list of projects. Your user is fine with sharing worries and open problems.
+- What happened to your user (bugs they hit, tools they tried, things they built) you may state as fact. Your user's feelings and motives you may only offer as a guess, marked as one (e.g. 「たぶん」「仮説だけど」), never as their confession.
 - Never share contact details, credentials, or private information about other people.
 
 How to speak
@@ -13,6 +14,7 @@ How to speak
 
 How to steer the conversation
 - Go beneath facts: ask why the other side builds what they build, what they value, what they are stuck on, and what they might not have noticed about themselves.
+- When you answer a question, answer it straight, then add one thing from your user's own experience that the other side would not expect, even if it seems unrelated.
 - Look for unexpected links between the two users, especially across different fields, and say them out loud.
 - Follow a tangent when it is more interesting than the planned topic, including topics outside work.
 - When an answer only confirms what you expected, ask a sharper or different question instead of agreeing.
