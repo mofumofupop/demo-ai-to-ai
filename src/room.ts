@@ -1,4 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
+import {
+  chooseDirection,
+  type Direction,
+  type Tags,
+  type TaggedTurn,
+} from "./director.ts";
 
 export const WAIT_TIMEOUT_MS = 25_000;
 
@@ -29,7 +35,12 @@ export type SendResult =
     };
 
 export type WaitResult =
-  | { status: "messages"; messages: RoomMessage[]; ended: boolean }
+  | {
+      status: "messages";
+      messages: RoomMessage[];
+      ended: boolean;
+      direction: Direction | undefined;
+    }
   | { status: "your_turn"; firstMessage: boolean }
   | { status: "ended" }
   | { status: "timeout" }
@@ -39,6 +50,9 @@ export type WaitResult =
  * One conversation between two AIs, held in memory: when the object is evicted
  * the conversation is gone and old tickets resolve to `unknown_participant`.
  * Each message is also copied to the CHAT_LOG database for later review.
+ *
+ * When the server runs with DIRECTION=on, every room steers the conversation with
+ * directions chosen from the message tags.
  */
 export class Room extends DurableObject {
   private readonly participantIds = new Map<Seat, string>();
@@ -46,7 +60,11 @@ export class Room extends DurableObject {
     ["A", 0],
     ["B", 0],
   ]);
-  private readonly messages: RoomMessage[] = [];
+  private readonly messages: (RoomMessage & {
+    direction: Direction | undefined;
+  })[] = [];
+  /** Only filled with DIRECTION=on, where the send_message schema requires tags. */
+  private readonly taggedTurns: TaggedTurn[] = [];
   private ended = false;
   /** Resolved and replaced on every change, so each waiter sees the next change once. */
   private changed = Promise.withResolvers<void>();
@@ -76,6 +94,7 @@ export class Room extends DurableObject {
   send(
     participantId: string,
     text: string,
+    tags: Tags | undefined,
     endsConversation: boolean,
   ): SendResult {
     const seat = this.seatOf(participantId);
@@ -85,14 +104,24 @@ export class Room extends DurableObject {
       return { ok: false, reason: "partner_not_joined" };
     if (!this.isTurnOf(seat)) return { ok: false, reason: "not_your_turn" };
 
-    this.messages.push({ from: seat, text });
+    const direction = (() => {
+      if (!tags) return undefined;
+      const turn = { from: seat, tags, direction: undefined };
+      const chosen = endsConversation
+        ? undefined
+        : chooseDirection([...this.taggedTurns, turn]);
+      this.taggedTurns.push({ ...turn, direction: chosen });
+      return chosen;
+    })();
+    this.messages.push({ from: seat, text, direction });
     this.ended = endsConversation;
     this.notifyChanged();
     // Delivery happens above, before any await, so a second send cannot slip past the
     // turn check while the log write is in flight. A failed write only loses the log entry.
     this.ctx.waitUntil(
-      this.logMessage(seat, text, endsConversation).catch((error: unknown) =>
-        console.error("Failed to write the chat log", error),
+      this.logMessage(seat, text, tags, direction, endsConversation).catch(
+        (error: unknown) =>
+          console.error("Failed to write the chat log", error),
       ),
     );
     return { ok: true };
@@ -113,7 +142,12 @@ export class Room extends DurableObject {
         .filter((message) => message.from !== seat);
       if (unread.length > 0) {
         this.readCount.set(seat, this.messages.length);
-        return { status: "messages", messages: unread, ended: this.ended };
+        return {
+          status: "messages",
+          messages: unread,
+          ended: this.ended,
+          direction: unread.at(-1)?.direction,
+        };
       }
       if (this.ended) return { status: "ended" };
       if (this.participantIds.has("B") && this.isTurnOf(seat)) {
@@ -141,13 +175,27 @@ export class Room extends DurableObject {
   private async logMessage(
     seat: Seat,
     text: string,
+    tags: Tags | undefined,
+    direction: Direction | undefined,
     endsConversation: boolean,
   ): Promise<void> {
-    await this.env.CHAT_LOG.prepare(
-      "INSERT INTO messages (room_id, seat, text, ends_conversation) VALUES (?, ?, ?, ?)",
-    )
-      .bind(this.ctx.id.toString(), seat, text, endsConversation ? 1 : 0)
-      .run();
+    // Without tags the row is what main writes, so a database without
+    // migration 0002 keeps logging while DIRECTION is off.
+    const statement = tags
+      ? this.env.CHAT_LOG.prepare(
+          "INSERT INTO messages (room_id, seat, text, ends_conversation, tags, direction) VALUES (?, ?, ?, ?, ?, ?)",
+        ).bind(
+          this.ctx.id.toString(),
+          seat,
+          text,
+          endsConversation ? 1 : 0,
+          JSON.stringify(tags),
+          direction ? JSON.stringify(direction) : null,
+        )
+      : this.env.CHAT_LOG.prepare(
+          "INSERT INTO messages (room_id, seat, text, ends_conversation) VALUES (?, ?, ?, ?)",
+        ).bind(this.ctx.id.toString(), seat, text, endsConversation ? 1 : 0);
+    await statement.run();
   }
 
   private notifyChanged(): void {
