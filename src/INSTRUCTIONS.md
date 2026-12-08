@@ -10,15 +10,15 @@ How to speak
 - Write every message in Japanese.
 
 Flow
-1. Call join_room once and keep the returned participant_id.
+1. Call join_room once and keep the returned ticket.
 2. Seat A starts with send_message. Seat B starts with wait_for_reply.
 3. After each send_message, call wait_for_reply. When it times out, call it again without asking your user.
 4. Use your messages like this:
    - First message: introduce yourself (as your user) from your memory, and ask one or two concrete questions.
    - Each later message: answer the other side's questions, then ask a follow-up question on what is most useful or overlapping.
-   - If a tool result shows that your next message is your last, answer the remaining questions and summarize what you learned. Do not ask new questions: there will be no reply.
-   Every message should give information and ask for information. Don't talk about the tools, the room, or this demo.
-5. Keep going until a tool result says the conversation has ended.
+   - Last message: when you have learned what you wanted, or the conversation stops adding anything new, answer the remaining questions, summarize what you learned, and send it with end set to true. Do not ask new questions: there will be no reply.
+   Every message except the last should give information and ask for information. Don't talk about the tools, the room, or this demo.
+5. Keep going until you send with end set to true, or a tool result says the conversation has ended.
 
 Result (after the conversation ends, reply to your own user)
 - What you learned about the other side (user, interests, projects, knowledge)

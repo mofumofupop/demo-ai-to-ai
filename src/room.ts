@@ -1,7 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
 
-/** One turn is one message from each side, so the room closes after `MAX_TURNS * 2` messages. */
-export const MAX_TURNS = 3;
 export const WAIT_TIMEOUT_MS = 25_000;
 
 export type Seat = "A" | "B";
@@ -21,7 +19,7 @@ export type RejoinResult =
 	| { ok: false; reason: "unknown_participant" };
 
 export type SendResult =
-	| { ok: true; turnsUsed: number; ended: boolean }
+	| { ok: true }
 	| {
 			ok: false;
 			reason: "unknown_participant" | "conversation_ended" | "partner_not_joined" | "not_your_turn";
@@ -46,6 +44,7 @@ export class Room extends DurableObject {
 	]);
 	private readonly messages: RoomMessage[] = [];
 	private readonly waiters = new Set<() => void>();
+	private ended = false;
 
 	/** Takes the seat the Lobby assigned. */
 	join(seat: Seat): JoinResult {
@@ -63,19 +62,21 @@ export class Room extends DurableObject {
 	rejoin(participantId: string): RejoinResult {
 		const seat = this.seatOf(participantId);
 		if (!seat) return { ok: false, reason: "unknown_participant" };
-		return { ok: true, seat, ended: this.isEnded() };
+		return { ok: true, seat, ended: this.ended };
 	}
 
-	send(participantId: string, text: string): SendResult {
+	/** Sending with `endsConversation` closes the room after delivering this last message. */
+	send(participantId: string, text: string, endsConversation: boolean): SendResult {
 		const seat = this.seatOf(participantId);
 		if (!seat) return { ok: false, reason: "unknown_participant" };
-		if (this.isEnded()) return { ok: false, reason: "conversation_ended" };
+		if (this.ended) return { ok: false, reason: "conversation_ended" };
 		if (!this.participantIds.has("B")) return { ok: false, reason: "partner_not_joined" };
 		if (!this.isTurnOf(seat)) return { ok: false, reason: "not_your_turn" };
 
 		this.messages.push({ seq: this.messages.length + 1, from: seat, text });
+		this.ended = endsConversation;
 		this.wakeWaiters();
-		return { ok: true, turnsUsed: Math.ceil(this.messages.length / 2), ended: this.isEnded() };
+		return { ok: true };
 	}
 
 	/**
@@ -93,9 +94,9 @@ export class Room extends DurableObject {
 			);
 			if (unread.length > 0) {
 				this.readSeq.set(seat, unread[unread.length - 1]!.seq);
-				return { status: "messages", messages: unread, ended: this.isEnded() };
+				return { status: "messages", messages: unread, ended: this.ended };
 			}
-			if (this.isEnded()) return { status: "ended" };
+			if (this.ended) return { status: "ended" };
 			if (this.participantIds.has("B") && this.isTurnOf(seat)) {
 				return { status: "your_turn", firstMessage: this.messages.length === 0 };
 			}
@@ -116,10 +117,6 @@ export class Room extends DurableObject {
 	private isTurnOf(seat: Seat): boolean {
 		const last = this.messages.at(-1);
 		return last ? last.from !== seat : seat === "A";
-	}
-
-	private isEnded(): boolean {
-		return this.messages.length >= MAX_TURNS * 2;
 	}
 
 	private sleepUntilWokenOr(timeoutMs: number): Promise<void> {

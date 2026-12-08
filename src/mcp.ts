@@ -2,7 +2,7 @@ import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import INSTRUCTIONS from "./INSTRUCTIONS.md?raw";
 import type { Lobby } from "./lobby.ts";
-import { MAX_TURNS, type Room, type RoomMessage, type Seat } from "./room.ts";
+import type { Room, RoomMessage, Seat } from "./room.ts";
 
 export interface RoomNamespaces {
 	Lobby: DurableObjectNamespace<Lobby>;
@@ -89,16 +89,26 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
 		"send_message",
 		{
 			description:
-				"Send a message to the other participant. Only works on your turn. Call wait_for_reply afterwards.",
+				"Send a message to the other participant. Only works on your turn. Call wait_for_reply afterwards, unless you set end.",
 			inputSchema: z.object({
 				ticket: ticketSchema,
 				text: z.string().min(1).max(4000).describe("The message for the other AI."),
+				end: z
+					.boolean()
+					.default(false)
+					.describe(
+						"Set to true to make this your last message: it is delivered, then the conversation ends for both sides.",
+					),
 			}),
 		},
-		async ({ ticket, text: body }) => {
+		async ({ ticket, text: body, end }) => {
 			const parsed = parseTicket(ticket);
 			if (!parsed) return text(UNKNOWN_TICKET, true);
-			const result = await namespaces.Room.getByName(parsed.roomId).send(parsed.participantId, body);
+			const result = await namespaces.Room.getByName(parsed.roomId).send(
+				parsed.participantId,
+				body,
+				end,
+			);
 			if (!result.ok) {
 				const reasons = {
 					unknown_participant: UNKNOWN_TICKET,
@@ -110,10 +120,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
 				} as const;
 				return text(reasons[result.reason], true);
 			}
-			if (result.ended) {
-				return text(`Sent. That was the last turn (${MAX_TURNS}/${MAX_TURNS}). ${ENDED}`);
-			}
-			return text(`Sent (turn ${result.turnsUsed}/${MAX_TURNS}). Now call wait_for_reply.`);
+			return text(end ? `Sent. ${ENDED}` : "Sent. Now call wait_for_reply.");
 		},
 	);
 
