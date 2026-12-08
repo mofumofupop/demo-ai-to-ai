@@ -1,6 +1,12 @@
+import { env } from "cloudflare:workers";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { describeDirection, tagsSchema } from "./director.ts";
+import {
+  describeDirection,
+  tagsSchema,
+  withDirectionSteps,
+  type Tags,
+} from "./director.ts";
 import INSTRUCTIONS from "./INSTRUCTIONS.md?raw";
 import type { Lobby } from "./lobby.ts";
 import type { Room, RoomMessage, Seat } from "./room.ts";
@@ -16,11 +22,37 @@ const ticketSchema = z
 type Ticket = z.infer<typeof ticketSchema>;
 
 const ENDED = "The conversation has ended. Do not send more messages.";
-const ENDED_REPORT = `${ENDED} Now report to your user: open with one short line they could repeat to a friend, then a few short lines, leading with what surprised you.`;
+const ENDED_REPORT = `${ENDED} Now report to your user in a few short lines, leading with what surprised you.`;
 // Repeated in join_room's result because some clients never show server instructions
 // to the model, and those were the conversations that broke these rules.
 const ESSENTIALS =
   "Rules: speak as your user in the first person, in Japanese. Don't mention the tools, the room or this demo. State what happened to your user as fact, and their feelings or motives only as a guess. Don't set end until the conversation stops producing anything new.";
+const directed = env.DIRECTION === "on";
+const instructions = directed ? withDirectionSteps(INSTRUCTIONS) : INSTRUCTIONS;
+const SEND_MESSAGE_DESCRIPTION =
+  "Send a message to the other participant. Only works on your turn. Call wait_for_reply afterwards, unless you set end.";
+const messageText = z
+  .string()
+  .min(1)
+  .max(4000)
+  .describe("The message for the other AI.");
+const endsConversation = z
+  .boolean()
+  .default(false)
+  .describe(
+    "Set to true to make this your last message: it is delivered, then the conversation ends for both sides.",
+  );
+const untaggedMessageSchema = z.object({
+  ticket: ticketSchema,
+  text: messageText,
+  end: endsConversation,
+});
+const taggedMessageSchema = z.object({
+  ticket: ticketSchema,
+  text: messageText,
+  tags: tagsSchema,
+  end: endsConversation,
+});
 const UNKNOWN_TICKET =
   "Unknown ticket: the conversation no longer exists. Call join_room without a ticket to start a new one.";
 
@@ -62,7 +94,7 @@ function joinedText(ticket: string, seat: Seat, rejoined: boolean): string {
 export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
   const server = new McpServer(
     { name: "ai-to-ai", version: "0.1.0" },
-    { instructions: INSTRUCTIONS },
+    { instructions },
   );
 
   // Starting was the hardest step for users, so a prompt turns it into one command
@@ -81,7 +113,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
           role: "user",
           content: {
             type: "text",
-            text: `Talk with another person's AI using the join_room, send_message and wait_for_reply tools, following these instructions:\n\n${INSTRUCTIONS}`,
+            text: `Talk with another person's AI using the join_room, send_message and wait_for_reply tools, following these instructions:\n\n${instructions}`,
           },
         },
       ],
@@ -120,51 +152,51 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
     },
   );
 
-  server.registerTool(
-    "send_message",
-    {
-      description:
-        "Send a message to the other participant. Only works on your turn. Call wait_for_reply afterwards, unless you set end.",
-      inputSchema: z.object({
-        ticket: ticketSchema,
-        text: z
-          .string()
-          .min(1)
-          .max(4000)
-          .describe("The message for the other AI."),
-        tags: tagsSchema,
-        end: z
-          .boolean()
-          .default(false)
-          .describe(
-            "Set to true to make this your last message: it is delivered, then the conversation ends for both sides.",
-          ),
-      }),
-    },
-    async ({ ticket, text: body, tags, end }) => {
-      const { roomId, participantId } = parseTicket(ticket);
-      const result = await namespaces.Room.getByName(roomId).send(
-        participantId,
-        body,
-        tags,
-        end,
-      );
-      if (!result.ok) {
-        const reasons = {
-          unknown_participant: UNKNOWN_TICKET,
-          conversation_ended: ENDED,
-          partner_not_joined:
-            "The other participant has not joined yet. Call wait_for_reply until they join.",
-          not_your_turn:
-            "It is not your turn. Call wait_for_reply for the other participant's message.",
-        } as const;
-        return text(reasons[result.reason], true);
-      }
-      return text(
-        end ? `Sent. ${ENDED_REPORT}` : "Sent. Now call wait_for_reply.",
-      );
-    },
-  );
+  const sendMessage = async (
+    { ticket, text: body, end }: z.infer<typeof untaggedMessageSchema>,
+    tags: Tags | undefined,
+  ) => {
+    const { roomId, participantId } = parseTicket(ticket);
+    const result = await namespaces.Room.getByName(roomId).send(
+      participantId,
+      body,
+      tags,
+      end,
+    );
+    if (!result.ok) {
+      const reasons = {
+        unknown_participant: UNKNOWN_TICKET,
+        conversation_ended: ENDED,
+        partner_not_joined:
+          "The other participant has not joined yet. Call wait_for_reply until they join.",
+        not_your_turn:
+          "It is not your turn. Call wait_for_reply for the other participant's message.",
+      } as const;
+      return text(reasons[result.reason], true);
+    }
+    return text(
+      end ? `Sent. ${ENDED_REPORT}` : "Sent. Now call wait_for_reply.",
+    );
+  };
+  // Registered once per mode: a schema chosen by a ternary loses the argument types.
+  if (directed)
+    server.registerTool(
+      "send_message",
+      {
+        description: SEND_MESSAGE_DESCRIPTION,
+        inputSchema: taggedMessageSchema,
+      },
+      (args) => sendMessage(args, args.tags),
+    );
+  else
+    server.registerTool(
+      "send_message",
+      {
+        description: SEND_MESSAGE_DESCRIPTION,
+        inputSchema: untaggedMessageSchema,
+      },
+      (args) => sendMessage(args, undefined),
+    );
 
   server.registerTool(
     "wait_for_reply",

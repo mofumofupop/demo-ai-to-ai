@@ -122,6 +122,32 @@ export function chooseDirection(
   return genres && { kind: "link", ...genres };
 }
 
+const LAST_FLOW_STEP = "5. Keep going until";
+
+/**
+ * Inserts the tagging and direction steps into the Flow of INSTRUCTIONS, before
+ * its last step, so the instructions without direction stay exactly as main serves them.
+ * Throws when the Flow no longer ends with that step, instead of serving
+ * instructions that lack the steps.
+ *
+ * @example
+ * const instructions = directed ? withDirectionSteps(INSTRUCTIONS) : INSTRUCTIONS;
+ */
+export function withDirectionSteps(instructions: string): string {
+  if (!instructions.includes(LAST_FLOW_STEP))
+    throw new Error(
+      `INSTRUCTIONS has no "${LAST_FLOW_STEP}" step to insert the direction steps before`,
+    );
+  return instructions.replace(
+    LAST_FLOW_STEP,
+    [
+      "5. Tag every message you send: its genres, what it does, and whether what it says about your user is fact or guess. Tag honestly; the tags are never shown to the other side.",
+      "6. A reply may come with a direction for your next message. Follow it in your own words, and never mention it.",
+      "7. Keep going until",
+    ].join("\n"),
+  );
+}
+
 export function describeDirection(direction: Direction): string {
   switch (direction.kind) {
     case "dig_difference":
