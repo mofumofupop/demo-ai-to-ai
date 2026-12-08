@@ -4,13 +4,14 @@
   2人のペルソナを、それぞれ隔離環境で起動して会話させる（1試行）。PowerShell 7（pwsh）で実行する。
 
 .EXAMPLE
-  pwsh -File .\isolated-env.ps1 -Trial r01 -First personas\A.md -Second personas\B.md -Model sonnet
+  pwsh -File .\isolated-env.ps1 -Trial r01 -First personas\A.md -Second personas\B.md -Model sonnet -Direction off
 #>
 param(
   [Parameter(Mandatory)] [ValidatePattern('^[A-Za-z0-9-]+$')] [string] $Trial,
   [Parameter(Mandatory)] [string] $First,
   [Parameter(Mandatory)] [string] $Second,
   [Parameter(Mandatory)] [string] $Model,
+  [Parameter(Mandatory)] [ValidateSet("on", "off")] [string] $Direction,
   [string] $Root = "C:\exp",
   [string] $ServerUrl = "http://localhost:5173/mcp",
   [string] $Prompt = "/mcp__ai-to-ai-local__start",
@@ -37,19 +38,33 @@ function Get-Sha256([string] $Text) {
 
 function Get-Normalized([string] $Text) { $Text -replace "`r`n", "`n" }
 
-$Init = @{ jsonrpc = "2.0"; id = 1; method = "initialize"
-  params = @{ protocolVersion = "2025-06-18"; capabilities = @{}; clientInfo = @{ name = "isolated-env"; version = "1" } } } |
-  ConvertTo-Json -Depth 5
-try {
-  $Res = Invoke-WebRequest -Uri $ServerUrl -Method Post -Body $Init -ContentType "application/json" `
-    -Headers @{ Accept = "application/json, text/event-stream" } -TimeoutSec 10
+function Invoke-Mcp([string] $Method, [hashtable] $Params) {
+  $Request = @{ jsonrpc = "2.0"; id = 1; method = $Method; params = $Params } | ConvertTo-Json -Depth 6
+  try {
+    $Res = Invoke-WebRequest -Uri $ServerUrl -Method Post -Body $Request -ContentType "application/json" `
+      -Headers @{ Accept = "application/json, text/event-stream" } -TimeoutSec 10
+  }
+  catch { throw "会話サーバーに接続できません：$ServerUrl（npm run dev を起動する）" }
+  $Body = [Text.Encoding]::UTF8.GetString($Res.RawContentStream.ToArray())
+  $Data = $Body -split "`n" | Where-Object { $_ -like "data: *" } | Select-Object -First 1
+  ($Data.Substring(6) | ConvertFrom-Json).result
 }
-catch { throw "会話サーバーに接続できません：$ServerUrl（npm run dev を起動する）" }
-$Body = [Text.Encoding]::UTF8.GetString($Res.RawContentStream.ToArray())
-$Data = ($Body -split "`n" | Where-Object { $_ -like "data: *" } | Select-Object -First 1)
-$Served = Get-Normalized (($Data.Substring(6) | ConvertFrom-Json).result.instructions)
+
+# Three sources must name the same mode: what the runner declared, what the server reports
+# in serverInfo.version, and what it actually serves (instructions and the send_message schema).
+$Init = Invoke-Mcp "initialize" @{ protocolVersion = "2025-06-18"; capabilities = @{}; clientInfo = @{ name = "isolated-env"; version = "1" } }
+$ServerVersion = $Init.serverInfo.version
+$Reported = if ($ServerVersion -like "*+direction") { "on" } else { "off" }
+$Served = Get-Normalized $Init.instructions
 $InRepo = Get-Normalized ([IO.File]::ReadAllText("$Repo\src\INSTRUCTIONS.md"))
-if ($Served -ne $InRepo) { throw "サーバーが配信している instructions が src\INSTRUCTIONS.md と違います（サーバーを起動し直す）" }
+$SendMessage = (Invoke-Mcp "tools/list" @{}).tools | Where-Object name -eq "send_message"
+$TagsRequired = [bool]($SendMessage.inputSchema.required -contains "tags")
+$ServedMode = if ($TagsRequired -and $Served -ne $InRepo) { "on" }
+  elseif (-not $TagsRequired -and $Served -eq $InRepo) { "off" }
+  else { "inconsistent" }
+if ($Direction -ne $Reported -or $Direction -ne $ServedMode) {
+  throw "誘導のモードが食い違っています：指定 $Direction、サーバーの名乗り $Reported（$ServerVersion）、配信中の中身 $ServedMode。サーバーを DIRECTION=$Direction で起動し直す"
+}
 
 $TrialDir = Join-Path $Root "trials\$Trial"
 if (Test-Path $TrialDir) { throw "試行のフォルダがすでにあります：$TrialDir" }
@@ -118,6 +133,25 @@ function Get-ModelId($Iso) {
   }
 }
 
+# True when this isolated environment saw the conversation end through the room:
+# its own send_message with end=true was accepted, or the server told it the conversation ended.
+# A session that stops by answering in plain text instead of calling send_message never gets here.
+function Test-SawEnd($Iso) {
+  if (-not (Test-Path $Iso.Log)) { return $false }
+  $EndCalls = @{}
+  foreach ($Line in Get-Content $Iso.Log -Encoding utf8) {
+    $Evt = $Line | ConvertFrom-Json -ErrorAction SilentlyContinue
+    foreach ($Part in @($Evt.message.content)) {
+      if ($Part.type -eq "tool_use" -and $Part.name -like "*send_message" -and $Part.input.end) { $EndCalls[$Part.id] = $true }
+      if ($Part.type -ne "tool_result") { continue }
+      $Text = if ($Part.content -is [string]) { $Part.content } else { ($Part.content | ForEach-Object text) -join " " }
+      if ($Text -like "*The conversation has ended*") { return $true }
+      if ($EndCalls.ContainsKey($Part.tool_use_id) -and $Text -like "Sent.*") { return $true }
+    }
+  }
+  $false
+}
+
 function Get-ProjectDirs($Iso) {
   $Projects = Join-Path $Iso.Config "projects"
   @(Get-ChildItem $Projects -Directory -ErrorAction SilentlyContinue | ForEach-Object Name)
@@ -159,6 +193,8 @@ finally {
 
   $Conditions = [ordered]@{
     trial = $Trial
+    direction = $Direction
+    server_version = $ServerVersion
     server_commit = (git -C $Repo rev-parse HEAD)
     server_src_dirty = [bool](git -C $Repo status --porcelain -- src)
     instructions_sha256 = Get-Sha256 $Served
@@ -166,12 +202,14 @@ finally {
     model = $Model
     prompt = $Prompt
     timed_out = $TimedOut
+    conversation_completed = (Test-SawEnd $A) -and (Test-SawEnd $B)
     personas = [ordered]@{}
   }
   foreach ($Iso in $A, $B) {
     $Conditions.personas[$Iso.Id] = [ordered]@{
       seat = Get-Seat $Iso
       model_id = Get-ModelId $Iso
+      saw_end = Test-SawEnd $Iso
       exit_code = if ($Iso.Proc -and $Iso.Proc.HasExited -and -not $TimedOut) { $Iso.Proc.ExitCode } else { $null }
       persona_sha256 = $Iso.PersonaSha256
     }
@@ -180,4 +218,5 @@ finally {
 }
 
 $Conditions | ConvertTo-Json -Depth 4
+if (-not $Conditions.conversation_completed) { Write-Warning "会話が正しく終わっていません（saw_end を参照）。この試行は評価に使わない" }
 if ((Get-Seat $B) -ne "B") { Write-Warning "$($B.Id) の席が B ではありません：$(Get-Seat $B)" }

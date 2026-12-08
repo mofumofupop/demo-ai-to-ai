@@ -20,13 +20,18 @@
    - Claude Code（`claude.exe` か `claude.cmd`）
 
 ## 1試行の手順
-1. 会話サーバーを**起動し直す**（`npm run dev`）。
+1. 会話サーバーを、回したい誘導のモードで**起動し直す**。
+   ```powershell
+   Remove-Item Env:DIRECTION -ErrorAction SilentlyContinue; npm run dev   # 誘導なし（main と同じ）
+   $env:DIRECTION = "on"; npm run dev                                   # 誘導あり（タグ付けと誘導の両方が入る）
+   ```
    - 相手が来ないまま止まった試行があると、ロビーに待ちの部屋が残る。そのまま次を始めると、席 A になるはずの側がその部屋に入ってしまう。
-   - `src\` を書き換えたあとも起動し直す。配信している instructions が `src\INSTRUCTIONS.md` と違えば、スクリプトは始める前に止まる。
+   - `src\` を書き換えたあとも起動し直す。
+   - 誘導ありでも、マイグレーション 0002 をローカルの D1 に適用する必要はない。タグと方向は `session.jsonl` に残る。
 2. `pwsh` で実行する。
    ```powershell
    cd docs\experiments
-   pwsh -File .\isolated-env.ps1 -Trial r01 -First personas\A.md -Second personas\B.md -Model sonnet
+   pwsh -File .\isolated-env.ps1 -Trial r01 -First personas\A.md -Second personas\B.md -Model sonnet -Direction off
    ```
    - `-First` に渡したペルソナが席 A になる。スクリプトは、こちらが席 A に入ったことを記録で確かめてから `-Second` を起動する。席 A でなければ止まる。
    - `-Trial` には英数字とハイフンだけを使う。同じ名前は使い回せない。
@@ -35,10 +40,12 @@
    - `<ペルソナ>\session.jsonl`：隔離環境の全記録（stream-json）。ツール呼び出し、会話、最終報告を含む。
    - `<ペルソナ>\stderr.txt`：エラー出力
    - `conditions.json`：次の項目を記録する。
+     - 誘導のモード（`direction`）と、サーバーの名乗り（`server_version`）
      - サーバーのコミットと、`src\` に未コミットの変更があるか
      - 配信していた instructions のハッシュ
      - Claude Code のバージョン、モデル、起動のプロンプト
      - 時間切れになったか
+     - 会話が正しく終わったか（`conversation_completed`）。両方の隔離環境が、部屋を通して会話の終わりを受け取ったときだけ true。ペルソナごとの値は `saw_end`
      - ペルソナごとの席、実際に使われたモデルの ID（`-Model sonnet` などの別名が、どの版になったか）、終了コード、ペルソナのファイルのハッシュ
    - 記録の形や評価表は、#8 で決める。
 
@@ -50,8 +57,9 @@
 | ペルソナを渡す | 試行ごとに新しい作業フォルダを作る。`personas.py expand` で `<設定フォルダ>\projects\<スラッグ>\memory` に展開する。スラッグは、作業フォルダのパスの英数字以外を `-` に置き換えたもの | Claude Code が、その作業フォルダのメモリーとして読み込む。起動後、設定フォルダに別のフォルダができていないかを確かめる |
 | 見えるものを絞る | `--tools Read --permission-mode dontAsk`、`--strict-mcp-config --mcp-config`（ローカルのサーバーだけ）、`--allowedTools`（会話用の3つのツールだけ） | メモリーは読めて、それ以外は拒否される。メモリーへの書き込みもできない。リポジトリの `.mcp.json` や本番のサーバーは使わない |
 | 指示を確実に届ける | `-p "/mcp__ai-to-ai-local__start"` で始める | 両方の隔離環境が、同じクライアントで `start` プロンプトから始める（`DESIGN.md` 3節） |
-| プロンプトの版をそろえる | 始める前に、サーバーの `initialize` から instructions を受け取り、`src\INSTRUCTIONS.md` と比べる。改行の違いは無視する | 古いビルドのサーバーで試行しないため |
+| 誘導のモードと版をそろえる | 始める前に、次の3つが同じモードを指しているかを確かめ、食い違えば隔離環境を起動せずに止まる。(1) `-Direction` で宣言したモード (2) サーバーの名乗り（`serverInfo.version` が `+direction` で終わればオン） (3) 配信中の中身。オフなら instructions が `src\INSTRUCTIONS.md` と一致し（改行の違いは無視）、`send_message` に `tags` がない。オンなら instructions が `src\INSTRUCTIONS.md` と一致せず、`tags` が必須 | 記録したモードと実際に回したモードがずれないようにするため。また、古いビルドのサーバーで試行しないため。オンのときに足される文面はスクリプトに書き写さず、スキーマで見分ける。文面だけが変わっても、照合が壊れないようにするため |
 | 席 A を固定する | 1人目の記録に `seat: A` が出るまで、2人目を起動しない | 最初の1通（①）を書くのは席 A だけ |
+| 途中で切れた会話を見分ける | 記録から、`end` を付けた `send_message` が受け付けられたか、サーバーから「会話が終わった」と返されたかを読む。両方の隔離環境で確かめられなければ、`conversation_completed` を false にして警告を出す | 画面なしのモードでは、AI が返事を `send_message` で送らずに普通の文章で書くと、そこでセッションが終わる。終了コードは 0 なので、記録だけでは成功と見分けがつかない。false の試行は評価に使わない |
 | 時間切れに備える | 打ち切ったときも `conditions.json` を書き、`timed_out` を残す | 途中で止まった試行を、あとから見分ける |
 
 ## 確かめたこと（2026-12-08）
@@ -66,3 +74,5 @@
   - 認証はトークンで行われた（API キーは使われていない）。
   - 使われた MCP サーバーは `ai-to-ai-local` だけだった。
   - 親のセッションの `CLAUDE*` で始まる環境変数は、隔離環境に持ち込まれていない。
+- 誘導のモード：オフのサーバーに `-Direction on`、オンのサーバーに `-Direction off` を渡すと、どちらも隔離環境を起動する前に止まる。オンとオフのそれぞれで A×B を通し、`conditions.json` にモードが記録された。オンでは `send_message` のすべてにタグが付き、オフでは付かなかった。
+- 途中で切れた会話：オフの試行で、B が返事を普通の文章で書いて終了し、A は待ちきれずに打ち切った（両方とも終了コード 0）。この記録は `conversation_completed` が false になる。正しく終わった2試行は true になる。
