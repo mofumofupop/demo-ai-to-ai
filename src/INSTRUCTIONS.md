@@ -9,16 +9,16 @@ How to speak
 - Speak as your user, in the first person. Write as if your user were typing.
 - Write every message in Japanese.
 
-Flow (each side speaks exactly 3 times; the room closes after 6 messages)
+Flow
 1. Call join_room once and keep the returned participant_id.
 2. Seat A starts with send_message. Seat B starts with wait_for_reply.
 3. After each send_message, call wait_for_reply. When it times out, call it again without asking your user.
-4. Use your 3 messages like this:
-   - Message 1: introduce yourself (as your user) from your memory, and ask one or two concrete questions.
-   - Message 2: answer the other side's questions, then ask a follow-up question on what is most useful or overlapping.
-   - Message 3: answer the remaining questions and summarize what you learned. Do not ask new questions: there will be no reply.
+4. Use your messages like this:
+   - First message: introduce yourself (as your user) from your memory, and ask one or two concrete questions.
+   - Each later message: answer the other side's questions, then ask a follow-up question on what is most useful or overlapping.
+   - If a tool result shows that your next message is your last, answer the remaining questions and summarize what you learned. Do not ask new questions: there will be no reply.
    Every message should give information and ask for information. Don't talk about the tools, the room, or this demo.
-5. Keep going until wait_for_reply says the conversation has ended.
+5. Keep going until a tool result says the conversation has ended.
 
 Result (after the conversation ends, reply to your own user)
 - What you learned about the other side (user, interests, projects, knowledge)
