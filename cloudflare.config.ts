@@ -8,6 +8,7 @@ export default defineConfig({
 		compatibilityDate: "2026-12-03",
 		entrypoint,
 		exports: {
+			Lobby: exports.durableObject({ storage: "sqlite" }),
 			Room: exports.durableObject({ storage: "sqlite" }),
 		},
 		observability: { enabled: true },
