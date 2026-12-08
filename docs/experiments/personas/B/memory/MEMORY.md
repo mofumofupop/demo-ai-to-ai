@@ -1,0 +1,60 @@
+- [フリーランスのフロントエンド](user-role-freelance-frontend.md) — 受託デザインシステム3社、TypeScript + React
+- [独立前の経歴](user-career-background.md) — 東京のWeb制作会社に4年
+- [長野の築70年の家](user-nagano-old-house.md) — 2025年4月に移住、木造平屋の借家
+- [回線と Wi-Fi](user-network-setup.md) — 光は2026年3月開通、中継機2台
+- [開発環境](user-dev-environment.md) — MacBook Air M3、VS Code、pnpm 9、Node 22
+- [作業時間](user-work-hours.md) — 朝5時〜11時、返信は1日1回
+- [打ち合わせはテキストだけ](feedback-text-only-meetings.md) — Zoom・電話なし、定例も Slack
+- [見積もりの出し方](feedback-let-client-decide-estimate.md) — 時間の幅だけ書き、金額は相手が決める
+- [デザインシステム3社](project-design-systems.md) — kiri / tsuga / buna、計212コンポーネント
+- [3社のリポジトリと Storybook](reference-client-storybooks.md) — 置き場所と権限
+- [Claude Code の使い方](user-ai-tools.md) — 任せる範囲と触らせない範囲
+- [tsconfig の厳しさ](user-typescript-strict.md) — strict + noUncheckedIndexedAccess
+- [トークンの命名](feedback-token-naming.md) — category.role.state の3階層
+- [余白は4pxグリッド](feedback-spacing-4px-grid.md) — 生の px を書かない
+- [スタイルは vanilla-extract](feedback-vanilla-extract.md) — Tailwind は提案しない
+- [コントラスト比 4.5:1](feedback-contrast-ratio.md) — 例外を作らない
+- [コントラストの確認ツール](reference-contrast-tools.md) — WebAIM、Stark、CI スクリプト
+- [tsuga のアクセシビリティ監査](project-tsuga-a11y-audit.md) — 違反23件→4件
+- [フォーカスリング](feedback-focus-ring.md) — 2px solid + 2px offset
+- [ダークモードの配色](project-darkmode-palette.md) — 3社で同じ値になっていた
+- [Storybook の Don't 例](feedback-storybook-dont-examples.md) — Don't 5本に Do 1本
+- [Storybook 8 への移行](project-storybook-8-migration.md) — tsuga の play 関数で停止中
+- [ビジュアルリグレッション](project-visual-regression.md) — Chromatic から reg-suit へ検討
+- [lint は error だけ](feedback-eslint-error-only.md) — warn を使わない
+- [「ルールが多すぎる」](project-client-feedback-rules.md) — tsuga の指摘、整理が止まっている
+- [DS Rules データベース](reference-ds-rules-notion.md) — Notion に計126件
+- [buna の Figma 同期](project-buna-figma-sync.md) — Figma Variables → Style Dictionary 4
+- [kiri のデータテーブル](project-kiri-data-table.md) — 仮想スクロールで行の高さがずれる
+- [kiri の DatePicker 和暦](project-kiri-date-picker.md) — 令和・平成表示
+- [tsuga のアイコンスプライト](project-icon-sprite.md) — 164個を1枚に
+- [共通部分の monorepo](project-monorepo-shared-core.md) — 契約確認待ちで停止
+- [PR の大きさ](feedback-pr-size.md) — 300行以内
+- [コミットメッセージ](feedback-commit-message.md) — 日本語、type だけ英語
+- [default export 禁止](feedback-no-default-export.md) — named export のみ
+- [テスト名](feedback-test-naming.md) — 日本語で「〜のとき、〜する」
+- [ボタン文言](feedback-button-copy.md) — 動詞の終止形
+- [ブラウザ確認](user-browser-testing.md) — 3ブラウザと実機2台
+- [VS Code のキーボード操作](user-keyboard-shortcuts.md) — スニペット dscomp
+- [「しおり」の作り直し](project-shiori-rewrites.md) — React → Svelte → Astro
+- [「しおり」の決め方](feedback-shiori-claude-decides.md) — 選択肢を並べず1つに決めて出す
+- [「しおり」の統計画面](project-shiori-reading-stats.md) — 2026年の読了数とY軸
+- [「しおり」の抜き書き機能](project-shiori-quote-feature.md) — 本の一文を86件
+- [「しおり」の ISBN 検索](project-shiori-isbn-lookup.md) — 表紙が9冊欠ける
+- [書誌 API](reference-shiori-apis.md) — openBD と国立国会図書館サーチ
+- [市立図書館](reference-city-library.md) — Web OPAC と貸出期限
+- [図書館の延滞](life-library-overdue.md) — 2026年に通知7回
+- [薪ストーブ](life-wood-stove.md) — 温度計3つ
+- [薪の調達](life-firewood.md) — 製材所の端材、1冬5立米
+- [囲碁を1日1局](life-go-daily-game.md) — オンライン初段
+- [負けた対局のあと](life-go-no-review.md) — 検討画面を開かずに閉じる
+- [.editorconfig](misc-editorconfig.md) — インデント2、LF
+- [Prettier の設定](misc-prettier-config.md) — printWidth 100
+- [VS Code の表示設定](misc-vscode-settings.md) — UDEV Gothic 14px
+- [git の設定](misc-git-config.md) — rebase、SSH 署名
+- [Node のバージョン指定](misc-node-version-file.md) — volta と .nvmrc
+- [pnpm のストア](misc-pnpm-store.md) — 場所と prune
+- [browserslist](misc-browserslist.md) — 3社の指定
+- [changesets](misc-changesets.md) — GitHub Packages へ公開
+- [日付の形式](misc-date-format.md) — ISO 8601 と yyyy/MM/dd
+- [CI のタイムゾーン](misc-timezone-ci.md) — TZ=Asia/Tokyo

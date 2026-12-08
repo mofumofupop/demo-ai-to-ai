@@ -1,0 +1,60 @@
+- [担当は生物（公立高校）](user-role-biology-teacher.md) — 三河湾沿いの公立高校で生物を担当
+- [学校のIT環境](user-school-environment.md) — Google Workspace for Education と生徒1人1台の Chromebook
+- [開発環境](user-dev-setup.md) — VS Code + clasp で GAS をローカル管理
+- [GAS の経験](user-gas-experience.md) — GAS は独学で約6年、スクリプトは1ファイル1,200行
+- [観察記録 GAS の作り直し](project-gas-rebuild.md) — フォーム集計の GAS を Claude Code で作り直し中
+- [直す前に方針を説明する](feedback-explain-before-edit.md) — コードを書き換える前に、何をどう変えるかを先に説明する
+- [生徒の名前をコードやログに入れない](feedback-no-student-names.md) — 生徒名はコード・ログ・テストデータに一切入れない
+- [editorconfig の設定](misc-editorconfig.md) — インデントは2スペース、改行は LF
+- [説明は日本語で、用語は英語併記](user-language-prefs.md) — 説明は日本語、コード上の英単語は括弧で併記してほしい
+- [観察フォームの項目整理](project-form-migration.md) — 観察記録フォームの設問を23問から14問に
+- [自由記述は任意のまま](feedback-free-text-optional.md) — フォームの自由記述欄を必須にしない
+- [clasp の認証ファイルの場所](misc-clasp-cache-path.md) — clasp の認証情報はユーザーディレクトリの .clasprc.json
+- [「正解」という変数名を使わない](feedback-no-correct-variable.md) — コード中で correct / seikai / answer という名前を使わない
+- [時間割と作業できる時間](user-class-schedule.md) — 空きコマは火曜3限と木曜5限、作業は主に週末
+- [クラス別集計シート](project-summary-dashboard.md) — クラス別の提出状況をまとめるシートを作成中
+- [点数を生徒に見せる画面を作らない](feedback-no-score-display.md) — 生徒が自分や他人の点数を見られる仕組みは作らない
+- [日付の書式](misc-date-format.md) — シートとログの日付は yyyy-MM-dd
+- [GAS に外部ライブラリを入れない](feedback-gas-no-libraries.md) — GAS のライブラリ追加は使わず、標準サービスだけで書く
+- [県の情報セキュリティ指針](reference-prefecture-it-guideline.md) — 県立学校の情報セキュリティと生成AI利用の指針
+- [自然科学部の顧問](user-club-advisor.md) — 自然科学部の顧問を2014年から担当
+- [汐川干潟の巣穴観測](project-tidal-flat-survey.md) — 毎月の大潮の日にコメツキガニの巣穴を数える観測、12年目
+- [気象庁の潮位表](reference-jma-tide-table.md) — 大潮の日の決定に使う潮位表
+- [巣穴データ CSV](reference-burrow-csv.md) — 12年分の巣穴カウントの CSV（4,300行）
+- [元データを上書きしない](feedback-keep-raw-data.md) — 観測とフォームの元データは上書きせず、加工は別シートで
+- [古い記録の表記ゆれは直さない](feedback-keep-old-notation.md) — 過去データの表記ゆれは修正せず、注記列で対応
+- [スプレッドシートのタイムゾーン](misc-sheet-timezone.md) — 回答シートのタイムゾーンが GMT になっていた
+- [夜釣り](life-night-fishing.md) — 週末の夜に堤防で夜釣りをする
+- [ルーブリック導入後のレポートの変化](project-rubric-backfire.md) — 観察レポートにルーブリックを入れたら、生徒が評価語句をそのまま書くようになった
+- [テストはコピーしたシートで](feedback-test-on-copy.md) — 本番の回答シートでスクリプトを試さない
+- [観測で使う機材](user-devices.md) — 防水デジカメ、方形枠、水温計など
+- [写真から巣穴を数える試み](project-burrow-photo-count.md) — 方形枠の写真から巣穴数を自動カウントする試作。精度が出ていない
+- [.gitignore の中身](misc-gitignore.md) — .clasp.json と書き出した CSV を除外
+- [グラフ配色の全面変更](project-colorblind-palette.md) — 色覚多様性のある生徒のため、全グラフの配色を変えた
+- [カラーユニバーサルデザインの資料](reference-cud-guide.md) — 配色の変更で参照した推奨配色セット
+- [グラフは白黒印刷でも読めるように](feedback-print-friendly.md) — 配布用グラフはモノクロ印刷で判別できる形に
+- [R と統計](user-r-and-stats.md) — R が使える。GAS ではやらない統計は R で処理
+- [Node のバージョン](misc-node-version.md) — Node 20.18、npm 10
+- [文化祭の展示パネル](project-culture-fest-exhibit.md) — 自然科学部の文化祭展示で巣穴データのグラフを作った
+- [祖父の海苔養殖](life-grandfather-nori.md) — 祖父は三河湾で海苔の養殖をしていた。漁場は埋め立てられた
+- [列見出しに単位を入れる](feedback-units-in-headers.md) — シートの列見出しには単位を括弧で付ける
+- [自然科学部の部員数](project-club-members.md) — 部員は現在3人、最大は14人
+- [コミットは小さく](feedback-small-commits.md) — 1コミット1変更、メッセージは日本語
+- [改行コードの警告](misc-line-endings.md) — Git の CRLF 警告への対応
+- [採点にかかる時間](project-grading-hours.md) — 観察レポートの採点に週12時間
+- [レポートには×でなく問いを書く](feedback-questions-not-marks.md) — 生徒レポートには×を付けず、問いを書き込む
+- [生徒へのコメントを自動生成しない](feedback-no-auto-feedback.md) — 生徒に返すコメント文を AI やスクリプトで生成しない
+- [梅干し](life-pickled-plums.md) — 毎年6月に梅干しを漬けている
+- [「答えを言わない50分」の授業](project-no-answer-lesson.md) — 教員が答えを言わない50分授業を2回実施
+- [印刷用フォント](misc-print-font.md) — 配布プリントは BIZ UDゴシック 10.5pt
+- [実験ノートのテンプレート](project-lab-notebook-template.md) — 部員用の実験ノートを Google ドキュメントでテンプレート化
+- [Drive のフォルダ構成](reference-shared-drive-folders.md) — 授業と部活の共有ドライブのフォルダ構成
+- [経歴：修士課程は途中で退学](user-left-masters.md) — 大学院（修士）を2年目の途中で退学し、その翌年から教員
+- [エラー時は先に修正コードを出す](feedback-fix-first-on-error.md) — 詰まったときはヒントより先に動く修正を見せてほしい
+- [振り返りの時間が残らない](project-reflection-time-cut.md) — 授業最後の振り返り10分が毎回削られている
+- [Drive の容量](misc-drive-quota.md) — 共有ドライブの容量はドメイン全体で共有
+- [授業での生成AI利用の相談](project-ai-in-class-question.md) — 同僚から授業で生成AIを使うかの意見を求められた
+- [釣果ノート](life-fishing-log.md) — 夜釣りの釣果を紙のノートに記録している
+- [教材ゲームを作りたい](project-game-material-idea.md) — 干潟の生き物を題材に授業用ゲームを作りたいが手が止まっている
+- [GAS の実行時間制限](misc-script-quota.md) — 1回の実行は6分まで
+- [地元の海辺](life-hometown-shore.md) — 実家は三河湾沿い。今も同じ市内に住んでいる

@@ -1,0 +1,60 @@
+- [醸造担当の役割](user-role-brewer.md) — 岩手の醸造所、タンク6本を一人で見ている
+- [醸造所の体制](user-team.md) — 3人体制、レシピとラベル文面はユーザー担当
+- [前職](user-former-researcher.md) — 化学メーカーの研究員を2019年に辞めた
+- [仕込みの曜日](user-brew-schedule.md) — 火・金の朝5時から、冬は週1回
+- [説明は結論から](feedback-conclusion-first.md) — タブレットで読むので手順は番号付き
+- [Raspberry Pi の構成](user-raspi-setup.md) — 4台＋予備1台、DS18B20 を上下2本
+- [Python 環境](user-python-env.md) — 3.11、venv、pandas と influxdb-client
+- [作業環境](user-editor-terminal.md) — VS Code Remote-SSH と tmux、JIS 配列
+- [温度ログの仕組み](project-temp-logging.md) — 1分おきに記録して Grafana で表示
+- [Grafana ダッシュボード](reference-grafana-dashboards.md) — FV Overview / Chiller / Batch Compare
+- [温度アラートのしきい値](feedback-alert-threshold.md) — 設定値 ±0.3℃、3分連続で発報
+- [アラート通知の移行](project-grafana-alerts.md) — LINE から Slack へ、12ルール中8移行済み
+- [絵文字を使わない](feedback-no-emoji.md) — 通知の文字化け対策、強調は【】
+- [醸造室の Wi-Fi](misc-wifi-channel.md) — 2.4GHz を 11ch に変更
+- [85.0℃ が出る問題](project-sensor-dropout.md) — pi-fv56 の FV5 下部、原因まだ不明
+- [生データを丸めない](feedback-no-rounding.md) — 0.0625℃ のまま保存、欠損は補間しない
+- [予備 Pi で試す](feedback-test-on-spare-pi.md) — 本番に入れる前に24時間
+- [リポジトリの場所](reference-git-repo.md) — NAS の Gitea、brew/fv-logger
+- [コミットメッセージ](feedback-commit-messages.md) — 日本語、先頭に [Pi 名]
+- [自動再起動の記録](feedback-no-auto-restart.md) — 再起動のたびに events に書く
+- [SD カードの寿命](misc-sd-card-wear.md) — log2ram で書き込みを減らせる
+- [InfluxDB 移行](project-influx-migration.md) — 1.8 → 2.7、ダッシュボード書き換えで停止中
+- [Grafana 11 の Angular](misc-grafana-version.md) — 旧プラグインが既定で読み込まれない
+- [タイムスタンプは JST](feedback-jst-timestamps.md) — 保存は UTC、出力は JST
+- [utcnow の非推奨](misc-python-utcnow.md) — 3.12 以降は now(timezone.utc)
+- [数値の書き方](user-units-preference.md) — ℃は小数1桁、SG は3桁、色は SRM
+- [名前に単位を入れる](feedback-units-in-names.md) — temp_c、gravity_sg など
+- [測定機器](user-lab-equipment.md) — 分光光度計、密度計、顕微鏡
+- [色の測定](project-srm-color.md) — 全バッチで SRM を毎回測る
+- [SRM 測定法](reference-srm-method.md) — ASBC Beer-10、430nm × 12.7
+- [グラフの縦軸](feedback-axis-from-zero.md) — 0から始める
+- [社内報告の形](user-reports-format.md) — A4 1枚、結論・数字・次にやること
+- [No.37](project-batch-37.md) — 2024年8月の仕込み、現在の売れ筋
+- [チラーの更新](project-chiller-replacement.md) — 見積もり待ちで止まっている
+- [No.37 の再現](project-batch-37-reproduction.md) — R1〜R11 の経過
+- [官能評価のやり方](feedback-sensory-panel.md) — 3人以上、三点識別法
+- [酵母の世代管理](project-yeast-generations.md) — 現在14世代目、生存率を記録
+- [酵母の仕様書](reference-yeast-spec.md) — NAS の yeast フォルダ
+- [編集前にコピー](feedback-backup-before-edit.md) — _bak に日付付きで保存
+- [仕込み記録の自動生成](project-batch-log-template.md) — make_log.py、No.21〜No.68
+- [バッチ番号の付け方](feedback-batch-numbering.md) — 連番、欠番なし、試験は T 系列
+- [SOP の置き場所](reference-sop-location.md) — NAS の SOP フォルダと青いバインダー
+- [SOP v4.2](project-sop-40-pages.md) — 40ページになった手順書と新レシピの状況
+- [SOP の改訂ルール](feedback-sop-change-log.md) — 版番号と変更履歴を必ず付ける
+- [2027年春の季節限定](project-seasonal-2027.md) — 12月20日締め切り、レシピ案が空欄
+- [試験仕込み T-01](project-unlogged-batch.md) — 2026年10月の 20L 仕込み
+- [オイスタースタウト](project-oyster-stout.md) — 三陸の牡蠣漁師と、2回目を検討中
+- [炭酸ガスの配送日](misc-co2-delivery.md) — 2027年1月から第2・第4水曜
+- [ラベルの一文](project-label-lines.md) — 裏面に入れる20字以内の文
+- [No.37 の紹介文](feedback-label-copy-37.md) — 客向けの文面の書き方
+- [ラベルプリンター](misc-label-printer.md) — 24H2 更新でドライバが戻る
+- [王冠](misc-crown-cap-sizes.md) — 26mm、1箱1万個
+- [NAS の SMB1](misc-nas-firmware.md) — ファーム更新で複合機のスキャンが止まった
+- [消防点検](misc-fire-inspection.md) — 12月16日の午前
+- [雪下ろし](misc-snow-roof.md) — 積雪 80cm で業者に依頼
+- [銭湯めぐり](life-sento.md) — 通算120軒
+- [銭湯の記録表](life-sento-log.md) — 湯温は持参の温度計で実測
+- [合唱団](life-choir-tenor.md) — テノール、毎週木曜に練習
+- [定期演奏会](life-choir-concert.md) — 12月20日、暗譜が1曲残っている
+- [庭のホップ](life-home-hops.md) — 3株、2026年は 410g

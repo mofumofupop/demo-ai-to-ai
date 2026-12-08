@@ -1,0 +1,60 @@
+- [所属と修了予定](user-kosen-advanced-course.md) — 専攻科2年、2027年3月修了
+- [開発マシンとエディタ](user-windows-rider-env.md) — Windows 11 と Rider、研究室は ThinkPad
+- [作業する時間帯](user-late-night-work.md) — 深夜、2時ごろが中心
+- [シオダマの全体像](project-shiodama-overview.md) — 潮だまり観察ゲーム、3年間未公開
+- [Unity のバージョン](user-unity-version.md) — Unity 6 と URP
+- [Unity 6 への移行](project-unity-version-upgrade.md) — Shader Graph 3つが壊れた
+- [リポジトリ構成](user-git-private-repo.md) — private、main のみ、LFS 4.1GB
+- [.gitignore](misc-unity-gitignore.md) — Unity テンプレート＋.idea と Builds
+- [改行コード](misc-line-endings.md) — autocrlf false、eol=lf
+- [コミットメッセージ](feedback-japanese-commit-messages.md) — 日本語、40字以内の体言止め
+- [変更は差分を見せてから](feedback-show-diff-first.md) — .meta とシーンは直接触らない
+- [.editorconfig](misc-editorconfig.md) — C# は4スペース
+- [エディタ拡張の本数](project-shiodama-editor-tools.md) — 14本、ステージは2つ
+- [エディタ拡張の命名](feedback-editor-tool-naming.md) — Tools/Shiodama/ と 〜Window
+- [潮の満ち引きの再現](project-tide-simulation.md) — 潮位表の毎時値、補間で停滞
+- [潮位データの出どころ](feedback-tide-data-jma-only.md) — 気象庁の推算値だけ
+- [潮位表の取り方](reference-jma-tide-table.md) — 年ごとのテキストデータ
+- [潮位の観測点](reference-aburatsubo-station.md) — 油壺、城ヶ島から約5km
+- [シーンの縮尺](feedback-real-scale-units.md) — 1 unit = 1cm
+- [水面シェーダー](project-water-shader.md) — 7回書き直し、岩の縁で破綻
+- [シェーダーの見比べ資料](reference-water-shader-refs.md) — 写真24枚と Catlike Coding
+- [水底のコースティクス](project-light-caustics.md) — 明るさの調整で停滞
+- [GC Alloc 0](feedback-gc-alloc-zero.md) — 毎フレーム 0 B を保つ
+- [コミット前の計測](feedback-profile-before-commit.md) — Profiler で3分、perf.md に記録
+- [Library フォルダ](misc-library-folder-size.md) — 9.8GB、再インポート14分
+- [Rider のキャッシュ](misc-rider-cache-path.md) — 12GB 消した
+- [Rider のフォント](misc-rider-font.md) — JetBrains Mono 13pt
+- [生き物図鑑](project-creature-index.md) — 32種、すべて写真から描き起こし
+- [名前の確認](feedback-species-name-verify.md) — 紙の図鑑と WoRMS の両方で
+- [Asset Store の生き物素材](feedback-no-asset-store-creatures.md) — 使わない
+- [仮素材を置かない](feedback-no-placeholder-art.md) — 確認は Gizmos で
+- [絵を描く道具](user-drawing-setup.md) — Intuos Pro と Clip Studio
+- [磯の写真の置き場所](reference-creature-photo-archive.md) — D:\Photos\Isobe、約3,400枚
+- [磯で使うカメラ](user-field-camera.md) — TG-7、顕微鏡モード
+- [ホンヤドカリの行動](project-hermit-crab-behavior.md) — 動画23本から状態遷移
+- [ランダム配置をしない](feedback-no-random-spawn.md) — 観察記録の配置テーブル
+- [セーブデータ](project-save-data-format.md) — JSON、一時ファイル経由で書き込み
+- [ログの日付形式](misc-date-format.md) — ISO 8601
+- [友人のプレイ](project-friend-playtest.md) — 「で、何すればいいの？」
+- [ゴールを付けない](feedback-no-goal-in-game.md) — 2回却下
+- [説明文を出さない](feedback-no-tutorial-text.md) — 矢印やハイライトも出さない
+- [ステージ3](project-stage3-rockpool.md) — 地形メッシュの穴で停滞
+- [テストプレイの依頼](project-playtest-request.md) — 下書き3回、未送信
+- [ストアページ](project-store-page.md) — 作って消したのが2回
+- [ビルドの置き場所](feedback-no-build-upload.md) — ローカルの Builds/ だけ
+- [スクリーンショット](misc-screenshot-shortcut.md) — Win+Shift+S の保存先
+- [研究室とゼミ](user-thesis-lab.md) — 木曜15時、12月17日に発表
+- [卒業研究](project-thesis-color-correction.md) — 水中画像の色補正
+- [卒研のデータ](project-thesis-dataset.md) — 412枚、色票つき96枚
+- [色差の指標](feedback-ciede2000-metric.md) — CIEDE2000 だけ
+- [卒研の文献](reference-thesis-paper-list.md) — Zotero に47本
+- [卒研のコード環境](user-python-for-thesis.md) — Python 3.12 と OpenCV
+- [Python の仮想環境](misc-python-venv-path.md) — .venv と pip キャッシュ
+- [PowerShell のプロファイル](misc-powershell-profile.md) — エイリアス2つ
+- [住んでいる場所](user-lives-yokosuka.md) — 横須賀市、城ヶ島まで約50分
+- [城ヶ島の磯へ通う](life-isobe-visits.md) — 昼の大潮の日に月1回
+- [祖母の家](life-grandma-house.md) — 城ヶ島近く、来年売りに出る
+- [塾のアルバイト](life-part-time-job.md) — 火・金に中学数学
+- [水族館の年パス](life-aquarium-pass.md) — 八景島、2026年は7回
+- [合唱部](life-choir-bass.md) — 中学でバス
