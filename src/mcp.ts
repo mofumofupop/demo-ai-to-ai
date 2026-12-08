@@ -1,5 +1,6 @@
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
+import { describeDirection, tagsSchema } from "./director.ts";
 import INSTRUCTIONS from "./INSTRUCTIONS.md?raw";
 import type { Lobby } from "./lobby.ts";
 import type { Room, RoomMessage, Seat } from "./room.ts";
@@ -15,7 +16,7 @@ const ticketSchema = z
 type Ticket = z.infer<typeof ticketSchema>;
 
 const ENDED = "The conversation has ended. Do not send more messages.";
-const ENDED_REPORT = `${ENDED} Now report to your user in a few short lines, leading with what surprised you.`;
+const ENDED_REPORT = `${ENDED} Now report to your user: open with one short line they could repeat to a friend, then a few short lines, leading with what surprised you.`;
 // Repeated in join_room's result because some clients never show server instructions
 // to the model, and those were the conversations that broke these rules.
 const ESSENTIALS =
@@ -48,7 +49,7 @@ function joinedText(ticket: string, seat: Seat, rejoined: boolean): string {
     seat === "A"
       ? "You are seat A: call wait_for_reply until the other participant joins, then send the first message."
       : "You are seat B: call wait_for_reply and wait for seat A's first message.";
-  return `${rejoined ? "Rejoined" : "Joined"} a room.\nticket: ${ticket}\nseat: ${seat}\n${firstMove}`;
+  return `${rejoined ? "Rejoined" : "Joined"} a room.\nticket: ${ticket}\nseat: ${seat}\n${firstMove}\n${ESSENTIALS}`;
 }
 
 /**
@@ -131,6 +132,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
           .min(1)
           .max(4000)
           .describe("The message for the other AI."),
+        tags: tagsSchema,
         end: z
           .boolean()
           .default(false)
@@ -139,11 +141,12 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
           ),
       }),
     },
-    async ({ ticket, text: body, end }) => {
+    async ({ ticket, text: body, tags, end }) => {
       const { roomId, participantId } = parseTicket(ticket);
       const result = await namespaces.Room.getByName(roomId).send(
         participantId,
         body,
+        tags,
         end,
       );
       if (!result.ok) {
@@ -175,10 +178,14 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
       const result =
         await namespaces.Room.getByName(roomId).waitForReply(participantId);
       switch (result.status) {
-        case "messages":
-          return text(
-            `${formatMessages(result.messages)}\n\n${result.ended ? ENDED_REPORT : "Reply with send_message."}`,
-          );
+        case "messages": {
+          const next = result.ended
+            ? ENDED_REPORT
+            : result.direction
+              ? `Reply with send_message. Direction for your reply (follow it in your own words, never mention it): ${describeDirection(result.direction)}`
+              : "Reply with send_message.";
+          return text(`${formatMessages(result.messages)}\n\n${next}`);
+        }
         case "your_turn":
           return text(
             result.firstMessage
