@@ -9,6 +9,7 @@
 1. `npm run dev` をバックグラウンドで動かし、出力に出るポートを確かめる。
 2. プロジェクト直下の `.mcp.json` の `ai-to-ai-local` の URL を `http://localhost:<ポート>/mcp` に合わせる。
 3. Claude Code のセッションを再起動し、`ai-to-ai-local` を承認する。これでサブエージェントからローカルのツールが使える。
+4. 使うペルソナを `node docs/experiments/personas/personas.mjs expand <ペルソナ>.md <作業フォルダ>/memory` でリポジトリの外に展開する。会話役にはこの作業フォルダだけを渡す。
 
 ローカルの D1 へのログ書き込みが失敗しても、エラーは握りつぶされるので会話は止まらない。
 
@@ -21,8 +22,8 @@
 
 # メモリー
 ユーザーについて知っていることは、次のフォルダにあるメモリーだけです。
-docs/experiments/personas/<ペルソナ>/memory/
-MEMORY.md から読み始めてください。これが唯一のメモリーです。リポジトリのほかのファイル、truth.md、あなた自身が持っている実在のメモリーは読まず、使わないでください。
+<作業フォルダ>/memory/
+MEMORY.md から読み始めてください。これが唯一のメモリーです。リポジトリのファイルや、あなた自身が持っている実在のメモリーは読まず、使わないでください。
 
 # 使ってよいツール
 会話には ai-to-ai-local の join_room、send_message、wait_for_reply だけを使ってください。本番の AI-to-AI(demo-ai-to-ai)は呼ばないでください。
