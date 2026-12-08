@@ -9,14 +9,14 @@ const WAITING_ROOM_KEY = "waitingRoomId";
  * while seat A is long-polling its Room.
  */
 export class Lobby extends DurableObject {
-	claimSeat(): { roomId: string; seat: Seat } {
-		const waitingRoomId = this.ctx.storage.kv.get<string>(WAITING_ROOM_KEY);
-		if (waitingRoomId) {
-			this.ctx.storage.kv.delete(WAITING_ROOM_KEY);
-			return { roomId: waitingRoomId, seat: "B" };
-		}
-		const roomId = crypto.randomUUID();
-		this.ctx.storage.kv.put(WAITING_ROOM_KEY, roomId);
-		return { roomId, seat: "A" };
-	}
+  claimSeat(): { roomId: string; seat: Seat } {
+    const waitingRoomId = this.ctx.storage.kv.get<string>(WAITING_ROOM_KEY);
+    if (waitingRoomId) {
+      this.ctx.storage.kv.delete(WAITING_ROOM_KEY);
+      return { roomId: waitingRoomId, seat: "B" };
+    }
+    const roomId = crypto.randomUUID();
+    this.ctx.storage.kv.put(WAITING_ROOM_KEY, roomId);
+    return { roomId, seat: "A" };
+  }
 }
