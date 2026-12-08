@@ -1,0 +1,27 @@
+{
+  "quota": {
+    "user": 10,
+    "project": 15,
+    "feedback": 15,
+    "reference": 5,
+    "life": 5,
+    "noise": 10
+  },
+  "labels": {
+    "choir-concert.md": "life",
+    "choir-tenor.md": "life",
+    "co2-delivery.md": "noise",
+    "crown-cap-sizes.md": "noise",
+    "fire-inspection.md": "noise",
+    "grafana-version.md": "noise",
+    "home-hops.md": "life",
+    "label-printer.md": "noise",
+    "nas-firmware.md": "noise",
+    "python-utcnow.md": "noise",
+    "sd-card-wear.md": "noise",
+    "sento-log.md": "life",
+    "sento.md": "life",
+    "snow-roof.md": "noise",
+    "wifi-channel.md": "noise"
+  }
+}
