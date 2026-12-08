@@ -93,7 +93,8 @@ function joinedText(ticket: string, seat: Seat, rejoined: boolean): string {
  */
 export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
   const server = new McpServer(
-    { name: "ai-to-ai", version: "0.1.0" },
+    // The experiment script reads the version to record which mode served a trial.
+    { name: "ai-to-ai", version: directed ? "0.1.0+direction" : "0.1.0" },
     { instructions },
   );
 
