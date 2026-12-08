@@ -36,8 +36,9 @@ export type WaitResult =
   | { status: "unknown_participant" };
 
 /**
- * One conversation between two AIs, held in memory only: when the object is evicted
+ * One conversation between two AIs, held in memory: when the object is evicted
  * the conversation is gone and old tickets resolve to `unknown_participant`.
+ * Each message is also copied to the CHAT_LOG database for later review.
  */
 export class Room extends DurableObject {
   private readonly participantIds = new Map<Seat, string>();
@@ -87,6 +88,13 @@ export class Room extends DurableObject {
     this.messages.push({ from: seat, text });
     this.ended = endsConversation;
     this.notifyChanged();
+    // Delivery happens above, before any await, so a second send cannot slip past the
+    // turn check while the log write is in flight. A failed write only loses the log entry.
+    this.ctx.waitUntil(
+      this.logMessage(seat, text, endsConversation).catch((error: unknown) =>
+        console.error("Failed to write the chat log", error),
+      ),
+    );
     return { ok: true };
   }
 
@@ -128,6 +136,18 @@ export class Room extends DurableObject {
   private isTurnOf(seat: Seat): boolean {
     const last = this.messages.at(-1);
     return last ? last.from !== seat : seat === "A";
+  }
+
+  private async logMessage(
+    seat: Seat,
+    text: string,
+    endsConversation: boolean,
+  ): Promise<void> {
+    await this.env.CHAT_LOG.prepare(
+      "INSERT INTO messages (room_id, seat, text, ends_conversation) VALUES (?, ?, ?, ?)",
+    )
+      .bind(this.ctx.id.toString(), seat, text, endsConversation ? 1 : 0)
+      .run();
   }
 
   private notifyChanged(): void {
