@@ -1,0 +1,27 @@
+{
+  "quota": {
+    "user": 10,
+    "project": 15,
+    "feedback": 15,
+    "reference": 5,
+    "life": 5,
+    "noise": 10
+  },
+  "labels": {
+    "aquarium-pass.md": "life",
+    "choir-bass.md": "life",
+    "date-format.md": "noise",
+    "editorconfig.md": "noise",
+    "grandma-house.md": "life",
+    "isobe-visits.md": "life",
+    "library-folder-size.md": "noise",
+    "line-endings.md": "noise",
+    "part-time-job.md": "life",
+    "powershell-profile.md": "noise",
+    "python-venv-path.md": "noise",
+    "rider-cache-path.md": "noise",
+    "rider-font.md": "noise",
+    "screenshot-shortcut.md": "noise",
+    "unity-gitignore.md": "noise"
+  }
+}
