@@ -1,0 +1,27 @@
+{
+  "quota": {
+    "user": 10,
+    "project": 15,
+    "feedback": 15,
+    "reference": 5,
+    "life": 5,
+    "noise": 10
+  },
+  "labels": {
+    "clasp-cache-path.md": "noise",
+    "date-format.md": "noise",
+    "drive-quota.md": "noise",
+    "editorconfig.md": "noise",
+    "fishing-log.md": "life",
+    "gitignore.md": "noise",
+    "grandfather-nori.md": "life",
+    "hometown-shore.md": "life",
+    "line-endings.md": "noise",
+    "night-fishing.md": "life",
+    "node-version.md": "noise",
+    "pickled-plums.md": "life",
+    "print-font.md": "noise",
+    "script-quota.md": "noise",
+    "sheet-timezone.md": "noise"
+  }
+}

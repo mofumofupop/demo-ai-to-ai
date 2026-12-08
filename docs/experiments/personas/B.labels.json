@@ -1,0 +1,27 @@
+{
+  "quota": {
+    "user": 10,
+    "project": 15,
+    "feedback": 15,
+    "reference": 5,
+    "life": 5,
+    "noise": 10
+  },
+  "labels": {
+    "browserslist.md": "noise",
+    "changesets.md": "noise",
+    "date-format.md": "noise",
+    "editorconfig.md": "noise",
+    "firewood.md": "life",
+    "git-config.md": "noise",
+    "go-daily-game.md": "life",
+    "go-no-review.md": "life",
+    "library-overdue.md": "life",
+    "node-version-file.md": "noise",
+    "pnpm-store.md": "noise",
+    "prettier-config.md": "noise",
+    "timezone-ci.md": "noise",
+    "vscode-settings.md": "noise",
+    "wood-stove.md": "life"
+  }
+}
