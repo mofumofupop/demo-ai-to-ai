@@ -221,9 +221,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
         }
         case "your_turn":
           return text(
-            result.firstMessage
-              ? "The other participant has joined. Send the first message with send_message."
-              : "It is your turn. Reply with send_message.",
+            "The other participant has joined. Send the first message with send_message.",
           );
         case "ended":
           return text(ENDED_REPORT);

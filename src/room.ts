@@ -41,7 +41,7 @@ export type WaitResult =
       ended: boolean;
       direction: Direction | undefined;
     }
-  | { status: "your_turn"; firstMessage: boolean }
+  | { status: "your_turn" }
   | { status: "ended" }
   | { status: "timeout" }
   | { status: "unknown_participant" };
@@ -56,10 +56,6 @@ export type WaitResult =
  */
 export class Room extends DurableObject {
   private readonly participantIds = new Map<Seat, string>();
-  private readonly readCount = new Map<Seat, number>([
-    ["A", 0],
-    ["B", 0],
-  ]);
   private readonly messages: (RoomMessage & {
     direction: Direction | undefined;
   })[] = [];
@@ -129,7 +125,11 @@ export class Room extends DurableObject {
 
   /**
    * Long-polls for messages from the other seat. Returns `your_turn` instead of waiting
-   * when the caller is the one expected to send, so an AI cannot wait on itself.
+   * when the caller is the one expected to send, so an AI cannot wait on itself. Since
+   * unread messages come first, that only happens to seat A before the first message.
+   *
+   * Messages count as read only once the caller replies, so a call whose response
+   * never reached the AI can be retried and returns the same messages and direction.
    */
   async waitForReply(participantId: string): Promise<WaitResult> {
     const seat = this.seatOf(participantId);
@@ -137,11 +137,10 @@ export class Room extends DurableObject {
 
     const deadline = Date.now() + WAIT_TIMEOUT_MS;
     for (;;) {
-      const unread = this.messages
-        .slice(this.readCount.get(seat))
-        .filter((message) => message.from !== seat);
+      const unread = this.messages.slice(
+        this.messages.findLastIndex((message) => message.from === seat) + 1,
+      );
       if (unread.length > 0) {
-        this.readCount.set(seat, this.messages.length);
         return {
           status: "messages",
           messages: unread,
@@ -151,10 +150,7 @@ export class Room extends DurableObject {
       }
       if (this.ended) return { status: "ended" };
       if (this.participantIds.has("B") && this.isTurnOf(seat)) {
-        return {
-          status: "your_turn",
-          firstMessage: this.messages.length === 0,
-        };
+        return { status: "your_turn" };
       }
 
       const remainingMs = deadline - Date.now();
