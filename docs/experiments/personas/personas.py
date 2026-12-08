@@ -62,7 +62,7 @@ def check(persona):
         body = [line for line in m.group(2).splitlines() if line.strip()]
         if not 3 <= len(body) <= 6:
             problems.append(f"{name}: 本文 {len(body)} 行")
-        if key in ("feedback", "project"):
+        if kind in ("feedback", "project"):
             if "**Why:**" not in m.group(2) or "**How to apply:**" not in m.group(2):
                 problems.append(f"{name}: Why / How to apply がない")
         targets = re.findall(r"\[\[([^\]]+)\]\]", m.group(2))
