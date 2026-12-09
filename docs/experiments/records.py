@@ -1,7 +1,8 @@
 """試行の記録を取り出し、評価する人に条件を伏せて渡し、答えを集める（RECORDS.md）。
 
   python records.py extract <trial_dir>                         会話と最終報告を record.json に取り出す
-  python records.py blind --persona <id> --evaluator <name> --out <packet_dir> <trial_dir>...
+  python records.py blind --persona <id> --evaluator <name> --out <packet_dir> <source>...
+                                                                <source> は試行のフォルダか、作り直した報告のフォルダ
                                                                 評価用の紙を作る（鍵は <packet_dir>.key.json）
   python records.py collect <packet_dir>                        答えを鍵と照らし、<packet_dir>.results.csv に書く
 """
@@ -88,6 +89,23 @@ def load_record(trial_dir):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_source(path, persona):
+    """評価する報告1本と、その報告のもとになった会話（試行のフォルダ）を返す。"""
+    rebuilt_path = Path(path) / "report.json"
+    if rebuilt_path.exists():
+        rebuilt = json.loads(rebuilt_path.read_text(encoding="utf-8"))
+        if rebuilt["persona"] != persona:
+            raise SystemExit(f"{path} はペルソナ {rebuilt['persona']} の報告です")
+        if not rebuilt["procedure_followed"]:
+            raise SystemExit(f"4節の手順どおりに作れていない報告は評価に使いません: {path}")
+        trial = str(Path(rebuilt["source_trial"]).resolve())
+        return {"report": rebuilt["report"], "trial": trial, "rebuilt": rebuilt["name"]}
+    record = load_record(path)
+    if persona not in record["reports"]:
+        raise SystemExit(f"{path} にペルソナ {persona} がいません")
+    return {"report": record["reports"][persona], "trial": str(Path(path).resolve()), "rebuilt": ""}
+
+
 def answer_block(key):
     return f"<!-- answer:{key} -->\n\n<!-- /answer -->"
 
@@ -100,31 +118,29 @@ def format_log(messages, persona):
     return "\n\n".join(lines)
 
 
-def blind(persona, evaluator, out_dir, trial_dirs, seed):
+def blind(persona, evaluator, out_dir, sources, seed):
     out = Path(out_dir)
     key_path = out.with_name(out.name + ".key.json")
     if out.exists() or key_path.exists():
         raise SystemExit(f"評価用の紙か鍵がすでにあります: {out}")
-    records = [load_record(t) for t in trial_dirs]
-    for t, r in zip(trial_dirs, records):
-        if persona not in r["reports"]:
-            raise SystemExit(f"{t} にペルソナ {persona} がいません")
+    loaded = [load_source(s, persona) for s in sources]
+    # 同じ会話から作った報告がいくつあっても、問い2で会話を見せるのは1回だけ（DESIGN.md 5節）。
+    trials = list(dict.fromkeys(src["trial"] for src in loaded))
+    records = {t: load_record(t) for t in trials}
     rng = random.Random(seed)
-    report_order = rng.sample(range(len(records)), len(records))
-    log_order = rng.sample(range(len(records)), len(records))
-    reports = {f"R{n}": i for n, i in enumerate(report_order, 1)}
-    logs = {f"L{n}": i for n, i in enumerate(log_order, 1)}
+    reports = {f"R{n}": i for n, i in enumerate(rng.sample(range(len(loaded)), len(loaded)), 1)}
+    logs = {f"L{n}": t for n, t in enumerate(rng.sample(trials, len(trials)), 1)}
 
     q1 = ["# 問い1", "", "ペルソナ " + persona + " として読む。報告はあなたの AI があなたに書いたもの。",
           "", "各報告について、続きを一つ聞くとしたら何かを書く。なければ「特になし」と書く。",
           "すべて答え終わるまで q2.md は開かない。", ""]
     for rid, i in reports.items():
-        q1 += [f"## {rid}", "", records[i]["reports"][persona].strip(), "", "### 続きを一つ聞くとしたら", "",
+        q1 += [f"## {rid}", "", loaded[i]["report"].strip(), "", "### 続きを一つ聞くとしたら", "",
                answer_block(rid), ""]
     q2 = ["# 問い2", "", "q1.md をすべて答え終えてから読む。",
           "", "各会話について、持ち帰ってほしかった相手の一言を選び、理由を1行書く。なければ「特になし」と書く。", ""]
-    for lid, i in logs.items():
-        q2 += [f"## {lid}", "", format_log(records[i]["messages"], persona), "",
+    for lid, t in logs.items():
+        q2 += [f"## {lid}", "", format_log(records[t]["messages"], persona), "",
                "### 持ち帰ってほしかった相手の一言（本文から写す）", "", answer_block(f"{lid}:line"), "",
                "### 理由（1行）", "", answer_block(f"{lid}:reason"), ""]
 
@@ -135,8 +151,8 @@ def blind(persona, evaluator, out_dir, trial_dirs, seed):
         "persona": persona,
         "evaluator": evaluator,
         "seed": seed,
-        "reports": {rid: str(Path(trial_dirs[i]).resolve()) for rid, i in reports.items()},
-        "logs": {lid: str(Path(trial_dirs[i]).resolve()) for lid, i in logs.items()},
+        "reports": {rid: str(Path(sources[i]).resolve()) for rid, i in reports.items()},
+        "logs": logs,
     }
     key_path.write_text(json.dumps(key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out, key_path
@@ -151,7 +167,7 @@ def read_answers(path):
 
 
 RESULT_COLUMNS = [
-    "evaluator", "persona", "report_id", "trial", "log_id", "q1", "q2_line", "q2_reason", "row",
+    "evaluator", "persona", "report_id", "trial", "rebuilt", "log_id", "q1", "q2_line", "q2_reason", "row",
     "direction", "server_commit", "model", "pair", "seat",
 ]
 
@@ -163,15 +179,17 @@ def collect(packet_dir):
     q2 = read_answers(packet / "q2.md")
     log_of_trial = {trial: lid for lid, trial in key["logs"].items()}
     rows = []
-    for rid, trial in key["reports"].items():
-        record = load_record(trial)
+    for rid, path in key["reports"].items():
+        source = load_source(path, key["persona"])
+        record = load_record(source["trial"])
         conditions = record["conditions"]
-        lid = log_of_trial[trial]
+        lid = log_of_trial[source["trial"]]
         rows.append({
             "evaluator": key["evaluator"],
             "persona": key["persona"],
             "report_id": rid,
             "trial": record["trial"],
+            "rebuilt": source["rebuilt"],
             "log_id": lid,
             "q1": q1[rid],
             "q2_line": q2[f"{lid}:line"],
@@ -203,7 +221,7 @@ def main():
     p.add_argument("--evaluator", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--seed", type=int, default=None)
-    p.add_argument("trial_dirs", nargs="+")
+    p.add_argument("sources", nargs="+")
     p = sub.add_parser("collect")
     p.add_argument("packet_dir")
     args = parser.parse_args()
@@ -211,7 +229,7 @@ def main():
         print(extract(args.trial_dir))
     elif args.command == "blind":
         seed = args.seed if args.seed is not None else random.SystemRandom().randrange(2**32)
-        for path in blind(args.persona, args.evaluator, args.out, args.trial_dirs, seed):
+        for path in blind(args.persona, args.evaluator, args.out, args.sources, seed):
             print(path)
     elif args.command == "collect":
         print(collect(args.packet_dir))

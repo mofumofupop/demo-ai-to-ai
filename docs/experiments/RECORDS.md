@@ -28,6 +28,7 @@ python records.py blind --persona A --evaluator 1 --out C:\exp\eval\cmp01-A C:\e
   - `q2.md`：問い2の紙。会話の全文を `L1`、`L2` … の名前で、報告とは別の順番に混ぜて並べる。発言には「あなた」「相手」と席を付ける
 - 試行の名前は紙に出さない。どの報告がどの試行かは、`--out` の隣の `<フォルダ名>.key.json`（鍵）にだけ残る。鍵は評価する人に渡さない。
 - まだ `record.json` がない試行は、先に取り出す。
+- ③の比較では、試行のフォルダの代わりに、作り直した報告のフォルダ（`<Root>\reports\<Name>`、`REBUILD_REPORT.md`）を渡す。同じ会話ログから作った報告が何本あっても、`q2.md` に会話を出すのは1回だけ（`DESIGN.md` 5節）。
 - 混ぜ方は `--seed` で固定できる。指定しないときは毎回変わり、使った値を鍵に残す。
 - 1つの比較の中では、同じペルソナを同じ人が評価する（`DESIGN.md` 5節）。比較の途中で `--evaluator` を変えない。
 
@@ -50,11 +51,12 @@ python records.py collect C:\exp\eval\cmp01-A
 |---|---|
 | `evaluator`、`persona` | 評価した人と、なりきったペルソナ |
 | `report_id`、`log_id` | 紙の上での名前（`R1`、`L2` など） |
-| `trial` | 試行の名前 |
+| `trial` | 試行の名前（作り直した報告なら、会話ログに使った試行） |
+| `rebuilt` | 作り直した報告の名前。試行の報告そのままなら空 |
 | `q1` | 問い1の答え |
 | `q2_line`、`q2_reason` | 問い2の答え（相手の一言と、理由） |
 | `row` | 絞り込みの表で当てはまった行。集計のあとで、準備した人が書き込む |
-| `direction`、`server_commit`、`model` | 試行の条件（`conditions.json` から写す） |
+| `direction`、`server_commit`、`model` | 会話した試行の条件（`conditions.json` から写す）。作り直したときの条件は、その報告の `report.json` にある |
 | `pair`、`seat` | ペアと、なりきったペルソナの席 |
 
 `row` には、`DESIGN.md` 5節の「反応から、調べる段階を絞り込む」の表の行を、上から数えた番号で書く。
