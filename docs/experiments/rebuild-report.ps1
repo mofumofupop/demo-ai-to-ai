@@ -84,14 +84,15 @@ if ($Model -ne $Source.conditions.model) { throw "モデルが会話ログと違
 
 $Init = Invoke-Mcp "initialize" @{ protocolVersion = "2025-06-18"; capabilities = @{}; clientInfo = @{ name = "rebuild-report"; version = "1" } }
 $ServerVersion = $Init.serverInfo.version
-$Direction = if ($ServerVersion -like "*+direction") { "on" } else { "off" }
+$Direction = if ($ServerVersion -like "*+direction") { "on" } elseif ($ServerVersion -like "*+ops") { "ops" } else { "off" }
 if ($Direction -ne $Source.conditions.direction) {
   throw "誘導のモードが会話ログと違います：会話ログ $($Source.conditions.direction)、サーバー $Direction（$ServerVersion）"
 }
 $StartPrompt = (Invoke-Mcp "prompts/get" @{ name = "start" }).messages[0].content.text
 
 # ENDED_REPORT is only ever returned by a tool, so a throwaway room is ended to read the
-# exact text the running build sends. It leaves one message "-" in the local D1.
+# exact text the running build sends. It leaves messages "-" in the local D1: one, or with
+# DIRECTION=ops, which has no end and closes the room at a fixed length, that many.
 $First = Get-JoinedSeat (Invoke-Tool "join_room" @{})
 if ($First.Seat -ne "A") { throw "ロビーに待ちの部屋が残っています。サーバーを起動し直してやり直す" }
 $Second = Get-JoinedSeat (Invoke-Tool "join_room" @{})
@@ -101,7 +102,15 @@ if ($Second.Seat -ne "B" -or (& $RoomOf $Second.Ticket) -ne (& $RoomOf $First.Ti
 }
 $SendArgs = @{ ticket = $First.Ticket; text = "-"; end = $true }
 if ($Direction -eq "on") { $SendArgs.tags = @{ genres = @("tech"); acts = @("answer"); basis = "fact" } }
-$Sent = Invoke-Tool "send_message" $SendArgs
+if ($Direction -eq "ops") {
+  $SendArgs.Remove("end")
+  foreach ($Turn in 1..20) {
+    $SendArgs.ticket = if ($Turn % 2) { $First.Ticket } else { $Second.Ticket }
+    $Sent = Invoke-Tool "send_message" $SendArgs
+    if ($Sent -ne "Sent. Now call wait_for_reply.") { break }
+  }
+}
+else { $Sent = Invoke-Tool "send_message" $SendArgs }
 if (-not $Sent.StartsWith("Sent. ")) { throw "終了の案内を読めません：$Sent" }
 $EndedReport = $Sent.Substring("Sent. ".Length)
 

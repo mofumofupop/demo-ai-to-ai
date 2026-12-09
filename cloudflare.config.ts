@@ -5,11 +5,12 @@ import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 declare const process: { env: Record<string, string | undefined> };
 
 // Fixed per server, so both seats of every room run the same condition.
-// Unset or "off" serves exactly what main serves.
+// Unset or "off" serves exactly what main serves. "on" steers by message tags,
+// "ops" hands out operations and ends every conversation at a fixed length.
 const direction = (() => {
   const value = process.env.DIRECTION ?? "off";
-  if (value !== "on" && value !== "off")
-    throw new Error(`DIRECTION must be "on" or "off", got "${value}"`);
+  if (value !== "on" && value !== "off" && value !== "ops")
+    throw new Error(`DIRECTION must be "on", "off" or "ops", got "${value}"`);
   return value;
 })();
 

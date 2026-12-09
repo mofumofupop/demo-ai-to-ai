@@ -5,6 +5,11 @@ import {
   type Tags,
   type TaggedTurn,
 } from "./director.ts";
+import {
+  createOperationDealer,
+  MESSAGE_LIMIT,
+  type Operation,
+} from "./operations.ts";
 
 export const WAIT_TIMEOUT_MS = 25_000;
 
@@ -24,7 +29,7 @@ export type RejoinResult =
   | { ok: false; reason: "unknown_participant" };
 
 export type SendResult =
-  | { ok: true }
+  | { ok: true; ended: boolean }
   | {
       ok: false;
       reason:
@@ -39,7 +44,9 @@ export type WaitResult =
       status: "messages";
       messages: RoomMessage[];
       ended: boolean;
-      direction: Direction | undefined;
+      /** With DIRECTION=ops, the reply this asks for is the last message of the conversation. */
+      lastReply: boolean;
+      direction: Direction | Operation | undefined;
     }
   | { status: "your_turn" }
   | { status: "ended" }
@@ -52,13 +59,16 @@ export type WaitResult =
  * Each message is also copied to the CHAT_LOG database for later review.
  *
  * When the server runs with DIRECTION=on, every room steers the conversation with
- * directions chosen from the message tags.
+ * directions chosen from the message tags. With DIRECTION=ops, every room hands out an
+ * operation for each reply and ends the conversation at MESSAGE_LIMIT messages.
  */
 export class Room extends DurableObject {
   private readonly participantIds = new Map<Seat, string>();
   private readonly messages: (RoomMessage & {
-    direction: Direction | undefined;
+    direction: Direction | Operation | undefined;
   })[] = [];
+  private readonly operated = this.env.DIRECTION === "ops";
+  private readonly nextOperation = createOperationDealer();
   /** Only filled with DIRECTION=on, where the send_message schema requires tags. */
   private readonly taggedTurns: TaggedTurn[] = [];
   private ended = false;
@@ -86,7 +96,10 @@ export class Room extends DurableObject {
     return { ok: true, seat, ended: this.ended };
   }
 
-  /** Sending with `endsConversation` closes the room after delivering this last message. */
+  /**
+   * Sending with `endsConversation`, or with DIRECTION=ops sending the message that reaches
+   * MESSAGE_LIMIT, closes the room after delivering this last message.
+   */
   send(
     participantId: string,
     text: string,
@@ -100,7 +113,12 @@ export class Room extends DurableObject {
       return { ok: false, reason: "partner_not_joined" };
     if (!this.isTurnOf(seat)) return { ok: false, reason: "not_your_turn" };
 
+    const count = this.messages.length + 1;
+    const ended = endsConversation || (this.operated && count >= MESSAGE_LIMIT);
     const direction = (() => {
+      // The reply to message MESSAGE_LIMIT - 1 is the last one, which only wraps up.
+      if (this.operated)
+        return count < MESSAGE_LIMIT - 1 ? this.nextOperation() : undefined;
       if (!tags) return undefined;
       const turn = { from: seat, tags, direction: undefined };
       const chosen = endsConversation
@@ -110,17 +128,17 @@ export class Room extends DurableObject {
       return chosen;
     })();
     this.messages.push({ from: seat, text, direction });
-    this.ended = endsConversation;
+    this.ended = ended;
     this.notifyChanged();
     // Delivery happens above, before any await, so a second send cannot slip past the
     // turn check while the log write is in flight. A failed write only loses the log entry.
     this.ctx.waitUntil(
-      this.logMessage(seat, text, tags, direction, endsConversation).catch(
+      this.logMessage(seat, text, tags, direction, ended).catch(
         (error: unknown) =>
           console.error("Failed to write the chat log", error),
       ),
     );
-    return { ok: true };
+    return { ok: true, ended };
   }
 
   /**
@@ -145,6 +163,10 @@ export class Room extends DurableObject {
           status: "messages",
           messages: unread,
           ended: this.ended,
+          lastReply:
+            this.operated &&
+            !this.ended &&
+            this.messages.length === MESSAGE_LIMIT - 1,
           direction: unread.at(-1)?.direction,
         };
       }
@@ -172,25 +194,26 @@ export class Room extends DurableObject {
     seat: Seat,
     text: string,
     tags: Tags | undefined,
-    direction: Direction | undefined,
+    direction: Direction | Operation | undefined,
     endsConversation: boolean,
   ): Promise<void> {
-    // Without tags the row is what main writes, so a database without
+    // Without tags or a direction the row is what main writes, so a database without
     // migration 0002 keeps logging while DIRECTION is off.
-    const statement = tags
-      ? this.env.CHAT_LOG.prepare(
-          "INSERT INTO messages (room_id, seat, text, ends_conversation, tags, direction) VALUES (?, ?, ?, ?, ?, ?)",
-        ).bind(
-          this.ctx.id.toString(),
-          seat,
-          text,
-          endsConversation ? 1 : 0,
-          JSON.stringify(tags),
-          direction ? JSON.stringify(direction) : null,
-        )
-      : this.env.CHAT_LOG.prepare(
-          "INSERT INTO messages (room_id, seat, text, ends_conversation) VALUES (?, ?, ?, ?)",
-        ).bind(this.ctx.id.toString(), seat, text, endsConversation ? 1 : 0);
+    const statement =
+      tags || direction
+        ? this.env.CHAT_LOG.prepare(
+            "INSERT INTO messages (room_id, seat, text, ends_conversation, tags, direction) VALUES (?, ?, ?, ?, ?, ?)",
+          ).bind(
+            this.ctx.id.toString(),
+            seat,
+            text,
+            endsConversation ? 1 : 0,
+            tags ? JSON.stringify(tags) : null,
+            direction ? JSON.stringify(direction) : null,
+          )
+        : this.env.CHAT_LOG.prepare(
+            "INSERT INTO messages (room_id, seat, text, ends_conversation) VALUES (?, ?, ?, ?)",
+          ).bind(this.ctx.id.toString(), seat, text, endsConversation ? 1 : 0);
     await statement.run();
   }
 

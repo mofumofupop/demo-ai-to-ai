@@ -26,6 +26,9 @@ issue #3 への回答。プロンプトの各部分が会話の結果にどう�
 - `ENDED_REPORT` は `ENDED` を含む。②で `ENDED` を変えると③にも影響するので、②の比較で `ENDED` を変えるときは、③の結果もあわせて確かめる。
 - `INSTRUCTIONS` は、サーバーの instructions と `start` プロンプトの両方で配信される。
 - 誘導（環境変数 `DIRECTION=on`）で足される部分は、すべて②に当たる。`src/director.ts` の `withDirectionSteps` が Flow に足す手順、`send_message` の引数 `tags`（`tagsSchema`）、`wait_for_reply` が返す誘導（`describeDirection`）の3つ。誘導のオン・オフは②の比較条件として扱う。
+- `DIRECTION=ops` で変わる部分も、すべて②に当たる。`src/operations.ts` の `withOperationSteps` が書き換える `How to steer the conversation` と Flow の行、`wait_for_reply` が返す操作 (`describeOperation`) と最後の1通の案内、`end` のない `send_message`、`ESSENTIALS` と `send_message` の description から外す `end` の決まり。会話は `MESSAGE_LIMIT` 通でサーバーが閉じる。`ENDED` と `ENDED_REPORT` は変えない (#17)。
+  - AI には会話を終える手段がないので、返事を `send_message` で送らずに普通の文章で書き、セッションを終える失敗が増えるおそれがある。途中で切れた試行の割合も記録して、基準と比べる (基準の試しでは15本中12本が正しく終わり、失敗はすべて A×C)。
+  - 「教わる」や「場面を聞く」に「手元にない」と答えて終わる返事は、ペルソナのメモリーに細部がないために起きる。評価では、操作の良し悪しとして読まない。
 
 1回の比較で変えるのは、**1つの段階に対応する部分だけ**にする。
 
