@@ -123,6 +123,10 @@ def blind(persona, evaluator, out_dir, sources, seed):
     key_path = out.with_name(out.name + ".key.json")
     if out.exists() or key_path.exists():
         raise SystemExit(f"評価用の紙か鍵がすでにあります: {out}")
+    resolved = [str(Path(s).resolve()) for s in sources]
+    duplicated = sorted({s for s in resolved if resolved.count(s) > 1})
+    if duplicated:
+        raise SystemExit(f"同じ報告が2回以上渡されています: {', '.join(duplicated)}")
     loaded = [load_source(s, persona) for s in sources]
     # 同じ会話から作った報告がいくつあっても、問い2で会話を見せるのは1回だけ（DESIGN.md 5節）。
     trials = list(dict.fromkeys(src["trial"] for src in loaded))
@@ -151,16 +155,19 @@ def blind(persona, evaluator, out_dir, sources, seed):
         "persona": persona,
         "evaluator": evaluator,
         "seed": seed,
-        "reports": {rid: str(Path(sources[i]).resolve()) for rid, i in reports.items()},
+        "reports": {rid: resolved[i] for rid, i in reports.items()},
         "logs": logs,
     }
     key_path.write_text(json.dumps(key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out, key_path
 
 
-def read_answers(path):
+def read_answers(path, expected):
     answers = {k: v.strip() for k, v in ANSWER.findall(Path(path).read_text(encoding="utf-8"))}
-    empty = [k for k, v in answers.items() if not v]
+    missing = [k for k in expected if k not in answers]
+    if missing:
+        raise SystemExit(f"{Path(path).name} に答えの印がありません（印の行を消さない）: {', '.join(missing)}")
+    empty = [k for k in expected if not answers[k]]
     if empty:
         raise SystemExit(f"{Path(path).name} に未記入の答えがあります（ないときは「特になし」と書く）: {', '.join(empty)}")
     return answers
@@ -168,15 +175,15 @@ def read_answers(path):
 
 RESULT_COLUMNS = [
     "evaluator", "persona", "report_id", "trial", "rebuilt", "log_id", "q1", "q2_line", "q2_reason", "row",
-    "direction", "server_commit", "model", "pair", "seat",
+    "direction", "server_commit", "server_src_dirty", "instructions_sha256", "model_id", "pair", "seat",
 ]
 
 
 def collect(packet_dir):
     packet = Path(packet_dir)
     key = json.loads(packet.with_name(packet.name + ".key.json").read_text(encoding="utf-8"))
-    q1 = read_answers(packet / "q1.md")
-    q2 = read_answers(packet / "q2.md")
+    q1 = read_answers(packet / "q1.md", list(key["reports"]))
+    q2 = read_answers(packet / "q2.md", [f"{lid}:{part}" for lid in key["logs"] for part in ("line", "reason")])
     log_of_trial = {trial: lid for lid, trial in key["logs"].items()}
     rows = []
     for rid, path in key["reports"].items():
@@ -197,7 +204,9 @@ def collect(packet_dir):
             "row": "",
             "direction": conditions["direction"],
             "server_commit": conditions["server_commit"],
-            "model": conditions["model"],
+            "server_src_dirty": conditions["server_src_dirty"],
+            "instructions_sha256": conditions["instructions_sha256"],
+            "model_id": conditions["personas"][key["persona"]]["model_id"],
             "pair": "×".join(sorted(conditions["personas"])),
             "seat": conditions["personas"][key["persona"]]["seat"],
         })
