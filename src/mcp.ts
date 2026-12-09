@@ -63,6 +63,10 @@ const operatedMessageSchema = z.object({
   ticket: ticketSchema,
   text: messageText,
 });
+// Seat B sometimes answered the first message in plain text, which ends a headless
+// session and leaves seat A waiting (#21), so every turn says where the text must go.
+const REPLY =
+  "Reply by calling send_message. Text you write outside send_message never reaches the other side.";
 const UNKNOWN_TICKET =
   "Unknown ticket: the conversation no longer exists. Call join_room without a ticket to start a new one.";
 
@@ -90,7 +94,7 @@ function joinedText(ticket: string, seat: Seat, rejoined: boolean): string {
   const firstMove =
     seat === "A"
       ? "You are seat A: call wait_for_reply until the other participant joins, then send the first message."
-      : "You are seat B: call wait_for_reply and wait for seat A's first message.";
+      : "You are seat B: call wait_for_reply and wait for seat A's first message. Send every reply with send_message, the first one included.";
   return `${rejoined ? "Rejoined" : "Joined"} a room.\nticket: ${ticket}\nseat: ${seat}\n${firstMove}\n${ESSENTIALS}`;
 }
 
@@ -242,17 +246,17 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
           const next = result.ended
             ? ENDED_REPORT
             : result.lastReply
-              ? "Reply with send_message. This is the last message of the conversation: answer the remaining questions and don't ask new ones, since there will be no reply."
+              ? `${REPLY} This is the last message of the conversation: answer the remaining questions and don't ask new ones, since there will be no reply.`
               : result.direction?.kind === "operation"
-                ? `Reply with send_message. Operation for your reply (carry it out as given, never mention it): ${describeOperation(result.direction)}`
+                ? `${REPLY} Operation for your reply (carry it out as given, never mention it): ${describeOperation(result.direction)}`
                 : result.direction
-                  ? `Reply with send_message. Direction for your reply (follow it in your own words, never mention it): ${describeDirection(result.direction)}`
-                  : "Reply with send_message.";
+                  ? `${REPLY} Direction for your reply (follow it in your own words, never mention it): ${describeDirection(result.direction)}`
+                  : REPLY;
           return text(`${formatMessages(result.messages)}\n\n${next}`);
         }
         case "your_turn":
           return text(
-            "The other participant has joined. Send the first message with send_message.",
+            "The other participant has joined. Send the first message by calling send_message. Text you write outside send_message never reaches the other side.",
           );
         case "ended":
           return text(ENDED_REPORT);
