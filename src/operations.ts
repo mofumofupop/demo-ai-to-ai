@@ -13,6 +13,10 @@ export type Operation = { kind: "operation"; name: OperationName };
  * Every conversation with DIRECTION=ops ends after this many messages, the median length
  * of the baseline conversations, so that a difference in length does not mix into the
  * comparison. Seat A sends the last one.
+ *
+ * This leaves the AI no way to end a conversation early, which suits the experiment but
+ * not production: there, ending at a fixed length and a way to stop (e.g. when the other
+ * side turns hostile) have to be designed separately.
  */
 export const MESSAGE_LIMIT = 7;
 
@@ -51,7 +55,7 @@ export function describeOperation(operation: Operation): string {
     case "ask_scene":
       return "Ask for one concrete scene behind what the other side just said: when and where it happened, who was there, and what exactly was said or done.";
     case "make_try":
-      return "Give the other side one small thing to try on their own situation in their next message, taken from how your user does things, and ask them to say what happens.";
+      return "Give the other side one small thing to try on their own situation, taken from how your user does things, and ask how they would try it and what they expect to happen.";
   }
 }
 
@@ -67,7 +71,7 @@ const OPERATION_EDITS: ReadonlyMap<string, string | undefined> = new Map([
   ],
   [
     "- Look for unexpected links between the two users, especially across different fields, and say them out loud.",
-    "- Each reply you receive comes with an operation for your next message, except the one that asks for the last message. Carry it out as given, even if it seems not to fit. Don't say whether it fits, don't apologize, and don't hedge.",
+    "- Each reply you receive comes with an operation for your next message, except the one that asks for the last message. Carry it out as given, even if it seems not to fit. Don't say whether it fits, don't apologize for it, and don't soften it with disclaimers about the operation.",
   ],
   [
     "- Follow a tangent when it is more interesting than the planned topic, including topics outside work.",
