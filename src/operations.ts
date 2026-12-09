@@ -67,7 +67,7 @@ const OPERATION_EDITS: ReadonlyMap<string, string | undefined> = new Map([
   ],
   [
     "- Look for unexpected links between the two users, especially across different fields, and say them out loud.",
-    "- Every reply you receive comes with an operation for your next message. Carry it out as given, even if it seems not to fit. Don't say whether it fits, don't apologize, and don't hedge.",
+    "- Each reply you receive comes with an operation for your next message, except the one that asks for the last message. Carry it out as given, even if it seems not to fit. Don't say whether it fits, don't apologize, and don't hedge.",
   ],
   [
     "- Follow a tangent when it is more interesting than the planned topic, including topics outside work.",
