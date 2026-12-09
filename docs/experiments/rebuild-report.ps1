@@ -13,12 +13,15 @@ param(
   [Parameter(Mandatory)] [string] $Model,
   [string] $Root = "C:\exp",
   [string] $ServerUrl = "http://localhost:5173/mcp",
+  # The checkout the dev server runs from, when it is not the one holding this script.
+  [string] $ServerRepo,
   [int] $TimeoutMin = 15
 )
 
 $ErrorActionPreference = "Stop"
 $Here = $PSScriptRoot
 $Repo = (Resolve-Path "$Here\..\..").Path
+$ServerRepo = if ($ServerRepo) { (Resolve-Path $ServerRepo).Path } else { $Repo }
 $Root = [IO.Path]::GetFullPath($Root)
 $Trial = (Resolve-Path $Trial).Path
 $PersonaPath = (Resolve-Path $Persona).Path
@@ -47,7 +50,10 @@ function Invoke-Mcp([string] $Method, [hashtable] $Params) {
   catch { throw "会話サーバーに接続できません：$ServerUrl（npm run dev を起動する）" }
   $Body = [Text.Encoding]::UTF8.GetString($Res.RawContentStream.ToArray())
   $Data = $Body -split "`n" | Where-Object { $_ -like "data: *" } | Select-Object -First 1
-  ($Data.Substring(6) | ConvertFrom-Json).result
+  $Json = if ($Data) { $Data.Substring(6) } else { $Body }
+  $Response = try { $Json | ConvertFrom-Json } catch { throw "$Method の応答を読めません：$Body" }
+  if ($Response.error) { throw "$Method が失敗しました：$($Response.error.code) $($Response.error.message)" }
+  $Response.result
 }
 
 function Invoke-Tool([string] $Tool, [hashtable] $Arguments) {
@@ -71,6 +77,7 @@ if (-not (Test-Path $Record)) {
 $Source = Get-Content $Record -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
 $Seat = $Source.conditions.personas[$PersonaId].seat
 if (-not $Seat) { throw "$Trial にペルソナ $PersonaId がいません" }
+if ($Model -ne $Source.conditions.model) { throw "モデルが会話ログと違います：会話ログ $($Source.conditions.model)、指定 $Model" }
 
 $Init = Invoke-Mcp "initialize" @{ protocolVersion = "2025-06-18"; capabilities = @{}; clientInfo = @{ name = "rebuild-report"; version = "1" } }
 $ServerVersion = $Init.serverInfo.version
@@ -84,7 +91,11 @@ $StartPrompt = (Invoke-Mcp "prompts/get" @{ name = "start" }).messages[0].conten
 # exact text the running build sends. It leaves one message "-" in the local D1.
 $First = Get-JoinedSeat (Invoke-Tool "join_room" @{})
 if ($First.Seat -ne "A") { throw "ロビーに待ちの部屋が残っています。サーバーを起動し直してやり直す" }
-$null = Get-JoinedSeat (Invoke-Tool "join_room" @{})
+$Second = Get-JoinedSeat (Invoke-Tool "join_room" @{})
+$RoomOf = { param($Ticket) $Ticket.Split(".")[0] }
+if ($Second.Seat -ne "B" -or (& $RoomOf $Second.Ticket) -ne (& $RoomOf $First.Ticket)) {
+  throw "使い捨ての部屋に2人目が入れませんでした（席 $($Second.Seat)）。ロビーに部屋が残っているので、サーバーを起動し直してやり直す"
+}
 $SendArgs = @{ ticket = $First.Ticket; text = "-"; end = $true }
 if ($Direction -eq "on") { $SendArgs.tags = @{ genres = @("tech"); acts = @("answer"); basis = "fact" } }
 $Sent = Invoke-Tool "send_message" $SendArgs
@@ -126,10 +137,14 @@ finally {
 
 $Proc | Wait-Process -Timeout ($TimeoutMin * 60) -ErrorAction SilentlyContinue
 $TimedOut = -not $Proc.HasExited
-if ($TimedOut) { $Proc | Stop-Process -Force }
+# claude.cmd starts node as a child, so the whole tree is stopped.
+if ($TimedOut) { taskkill /PID $Proc.Id /T /F *> $null }
 
 $Events = @(Get-Content $SessionLog -Encoding utf8 | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
-$Report = ($Events | Where-Object type -eq "result" | Select-Object -Last 1).result
+$Result = $Events | Where-Object type -eq "result" | Select-Object -Last 1
+$Report = $Result.result
+# An auth or quota failure still ends with a result, whose text is the error message.
+$Succeeded = $Result -and $Result.subtype -eq "success" -and -not $Result.is_error
 $ModelId = ($Events | Where-Object { $_.type -eq "system" -and $_.subtype -eq "init" } | Select-Object -First 1).model
 $ToolUses = @($Events | ForEach-Object { @($_.message.content) } | Where-Object { $_.type -eq "tool_use" })
 $Projects = @(Get-ChildItem (Join-Path $Config "projects") -Directory -ErrorAction SilentlyContinue | ForEach-Object Name)
@@ -143,8 +158,8 @@ $Rebuilt = [ordered]@{
   report = $Report
   direction = $Direction
   server_version = $ServerVersion
-  server_commit = (git -C $Repo rev-parse HEAD)
-  server_src_dirty = [bool](git -C $Repo status --porcelain -- src)
+  server_commit = (git -C $ServerRepo rev-parse HEAD)
+  server_src_dirty = [bool](git -C $ServerRepo status --porcelain -- src)
   start_prompt_sha256 = Get-Sha256 (Get-Normalized $StartPrompt)
   ended_report = $EndedReport
   claude_code = (& $Claude.Source --version)
@@ -154,10 +169,10 @@ $Rebuilt = [ordered]@{
   timed_out = $TimedOut
   exit_code = if ($TimedOut) { $null } else { $Proc.ExitCode }
   # Each check is a step of DESIGN.md section 4 that the record can confirm.
-  procedure_followed = (-not $TimedOut) -and [bool]$Report -and $ToolUses.Count -eq 0 -and
+  procedure_followed = (-not $TimedOut) -and $Proc.ExitCode -eq 0 -and $Succeeded -and [bool]$Report -and $ToolUses.Count -eq 0 -and
     $Projects.Count -eq 1 -and $Projects[0] -eq $Slug
   tool_uses = $ToolUses.Count
 }
 $Rebuilt | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM (Join-Path $OutDir "report.json")
 $Rebuilt | ConvertTo-Json -Depth 4
-if (-not $Rebuilt.procedure_followed) { Write-Warning "4節の手順どおりに作れていません（timed_out、tool_uses、report を参照）。この報告は評価に使わない" }
+if (-not $Rebuilt.procedure_followed) { Write-Warning "4節の手順どおりに作れていません（timed_out、exit_code、tool_uses、report を参照）。この報告は評価に使わない" }
