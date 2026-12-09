@@ -25,6 +25,7 @@ issue #3 への回答。プロンプトの各部分が会話の結果にどう�
 - 表は、文面ではなく節の名前・定数名・関数名で書く。文面が変わっても、表を直さずに済むようにするため。
 - `ENDED_REPORT` は `ENDED` を含む。②で `ENDED` を変えると③にも影響するので、②の比較で `ENDED` を変えるときは、③の結果もあわせて確かめる。
 - `INSTRUCTIONS` は、サーバーの instructions と `start` プロンプトの両方で配信される。
+- 誘導（環境変数 `DIRECTION=on`）で足される部分は、すべて②に当たる。`src/director.ts` の `withDirectionSteps` が Flow に足す手順、`send_message` の引数 `tags`（`tagsSchema`）、`wait_for_reply` が返す誘導（`describeDirection`）の3つ。誘導のオン・オフは②の比較条件として扱う。
 
 1回の比較で変えるのは、**1つの段階に対応する部分だけ**にする。
 
