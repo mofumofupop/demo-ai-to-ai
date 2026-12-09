@@ -26,6 +26,7 @@ issue #3 への回答。プロンプトの各部分が会話の結果にどう�
 - `ENDED_REPORT` は `ENDED` を含む。②で `ENDED` を変えると③にも影響するので、②の比較で `ENDED` を変えるときは、③の結果もあわせて確かめる。
 - `INSTRUCTIONS` は、サーバーの instructions と `start` プロンプトの両方で配信される。
 - 誘導（環境変数 `DIRECTION=on`）で足される部分は、すべて②に当たる。`src/director.ts` の `withDirectionSteps` が Flow に足す手順、`send_message` の引数 `tags`（`tagsSchema`）、`wait_for_reply` が返す誘導（`describeDirection`）の3つ。誘導のオン・オフは②の比較条件として扱う。
+- `DIRECTION=ops` で変わる部分も、すべて②に当たる。`src/operations.ts` の `withOperationSteps` が書き換える `How to steer the conversation` と Flow の行、`wait_for_reply` が返す操作 (`describeOperation`) と最後の1通の案内、`end` のない `send_message`、`ESSENTIALS` と `send_message` の description から外す `end` の決まり。会話は `MESSAGE_LIMIT` 通でサーバーが閉じる。`ENDED` と `ENDED_REPORT` は変えない (#17)。
 
 1回の比較で変えるのは、**1つの段階に対応する部分だけ**にする。
 

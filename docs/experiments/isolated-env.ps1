@@ -11,7 +11,7 @@ param(
   [Parameter(Mandatory)] [string] $First,
   [Parameter(Mandatory)] [string] $Second,
   [Parameter(Mandatory)] [string] $Model,
-  [Parameter(Mandatory)] [ValidateSet("on", "off")] [string] $Direction,
+  [Parameter(Mandatory)] [ValidateSet("on", "off", "ops")] [string] $Direction,
   [string] $Root = "C:\exp",
   [string] $ServerUrl = "http://localhost:5173/mcp",
   [string] $Prompt = "/mcp__ai-to-ai-local__start",
@@ -54,13 +54,15 @@ function Invoke-Mcp([string] $Method, [hashtable] $Params) {
 # in serverInfo.version, and what it actually serves (instructions and the send_message schema).
 $Init = Invoke-Mcp "initialize" @{ protocolVersion = "2025-06-18"; capabilities = @{}; clientInfo = @{ name = "isolated-env"; version = "1" } }
 $ServerVersion = $Init.serverInfo.version
-$Reported = if ($ServerVersion -like "*+direction") { "on" } else { "off" }
+$Reported = if ($ServerVersion -like "*+direction") { "on" } elseif ($ServerVersion -like "*+ops") { "ops" } else { "off" }
 $Served = Get-Normalized $Init.instructions
 $InRepo = Get-Normalized ([IO.File]::ReadAllText("$Repo\src\INSTRUCTIONS.md"))
 $SendMessage = (Invoke-Mcp "tools/list" @{}).tools | Where-Object name -eq "send_message"
 $TagsRequired = [bool]($SendMessage.inputSchema.required -contains "tags")
-$ServedMode = if ($TagsRequired -and $Served -ne $InRepo) { "on" }
-  elseif (-not $TagsRequired -and $Served -eq $InRepo) { "off" }
+$HasEnd = [bool]$SendMessage.inputSchema.properties.end
+$ServedMode = if ($TagsRequired -and $HasEnd -and $Served -ne $InRepo) { "on" }
+  elseif (-not $TagsRequired -and -not $HasEnd -and $Served -ne $InRepo) { "ops" }
+  elseif (-not $TagsRequired -and $HasEnd -and $Served -eq $InRepo) { "off" }
   else { "inconsistent" }
 if ($Direction -ne $Reported -or $Direction -ne $ServedMode) {
   throw "誘導のモードが食い違っています：指定 $Direction、サーバーの名乗り $Reported（$ServerVersion）、配信中の中身 $ServedMode。サーバーを DIRECTION=$Direction で起動し直す"

@@ -24,10 +24,11 @@
    ```powershell
    Remove-Item Env:DIRECTION -ErrorAction SilentlyContinue; npm run dev   # 誘導なし（main と同じ）
    $env:DIRECTION = "on"; npm run dev                                   # 誘導あり（タグ付けと誘導の両方が入る）
+   $env:DIRECTION = "ops"; npm run dev                                  # 操作の割り当てあり (7通で終わる。#17)
    ```
    - 相手が来ないまま止まった試行があると、ロビーに待ちの部屋が残る。そのまま次を始めると、席 A になるはずの側がその部屋に入ってしまう。
    - `src\` を書き換えたあとも起動し直す。
-   - 誘導ありでも、マイグレーション 0002 をローカルの D1 に適用する必要はない。タグと方向は `session.jsonl` に残る。
+   - 誘導ありでも、マイグレーション 0002 をローカルの D1 に適用する必要はない。タグと方向は `session.jsonl` に残る。`ops` で割り当てた操作も、`wait_for_reply` の結果として `session.jsonl` に残る。
 2. `pwsh` で実行する。
    ```powershell
    cd docs\experiments
@@ -57,7 +58,7 @@
 | ペルソナを渡す | 試行ごとに新しい作業フォルダを作る。`personas.py expand` で `<設定フォルダ>\projects\<スラッグ>\memory` に展開する。スラッグは、作業フォルダのパスの英数字以外を `-` に置き換えたもの | Claude Code が、その作業フォルダのメモリーとして読み込む。起動後、設定フォルダに別のフォルダができていないかを確かめる |
 | 見えるものを絞る | `--tools Read --permission-mode dontAsk`、`--strict-mcp-config --mcp-config`（ローカルのサーバーだけ）、`--allowedTools`（会話用の3つのツールだけ） | メモリーは読めて、それ以外は拒否される。メモリーへの書き込みもできない。リポジトリの `.mcp.json` や本番のサーバーは使わない |
 | 指示を確実に届ける | `-p "/mcp__ai-to-ai-local__start"` で始める | 両方の隔離環境が、同じクライアントで `start` プロンプトから始める（`DESIGN.md` 3節） |
-| 誘導のモードと版をそろえる | 始める前に、次の3つが同じモードを指しているかを確かめ、食い違えば隔離環境を起動せずに止まる。(1) `-Direction` で宣言したモード (2) サーバーの名乗り（`serverInfo.version` が `+direction` で終わればオン） (3) 配信中の中身。オフなら instructions が `src\INSTRUCTIONS.md` と一致し（改行の違いは無視）、`send_message` に `tags` がない。オンなら instructions が `src\INSTRUCTIONS.md` と一致せず、`tags` が必須 | 記録したモードと実際に回したモードがずれないようにするため。また、古いビルドのサーバーで試行しないため。オンのときに足される文面はスクリプトに書き写さず、スキーマで見分ける。文面だけが変わっても、照合が壊れないようにするため |
+| 誘導のモードと版をそろえる | 始める前に、次の3つが同じモードを指しているかを確かめ、食い違えば隔離環境を起動せずに止まる。(1) `-Direction` で宣言したモード (2) サーバーの名乗り (`serverInfo.version` が `+direction` で終わればオン、`+ops` で終われば ops) (3) 配信中の中身。オフなら instructions が `src\INSTRUCTIONS.md` と一致し (改行の違いは無視)、`send_message` に `tags` がなく `end` がある。オンなら instructions が `src\INSTRUCTIONS.md` と一致せず、`tags` が必須。ops なら instructions が `src\INSTRUCTIONS.md` と一致せず、`tags` も `end` もない | 記録したモードと実際に回したモードがずれないようにするため。また、古いビルドのサーバーで試行しないため。オンのときに足される文面はスクリプトに書き写さず、スキーマで見分ける。文面だけが変わっても、照合が壊れないようにするため |
 | 席 A を固定する | 1人目の記録に `seat: A` が出るまで、2人目を起動しない | 最初の1通（①）を書くのは席 A だけ |
 | 途中で切れた会話を見分ける | 記録から、`end` を付けた `send_message` が受け付けられたか、サーバーから「会話が終わった」と返されたかを読む。両方の隔離環境で確かめられなければ、`conversation_completed` を false にして警告を出す | 画面なしのモードでは、AI が返事を `send_message` で送らずに普通の文章で書くと、そこでセッションが終わる。終了コードは 0 なので、記録だけでは成功と見分けがつかない。false の試行は評価に使わない |
 | 時間切れに備える | 打ち切ったときも `conditions.json` を書き、`timed_out` を残す | 途中で止まった試行を、あとから見分ける |
