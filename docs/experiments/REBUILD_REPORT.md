@@ -8,13 +8,14 @@
 1. 比べたい条件のサーバーを起動し直す。
    - ③に当たる部分（`DESIGN.md` 2節の表）だけを変えたビルドで、`npm run dev` を起動する。基準の報告なら、会話したときと同じビルドで起動する。
    - 誘導のモード（`DIRECTION`）は、会話ログを作った試行と同じにする。違うと止まる。
-   - 試行（`isolated-env.ps1`）を回している最中には使わない。使い捨ての部屋を開くので、試行の相手と組み合わさる。
+   - 試行（`isolated-env.ps1`）を回している最中には使わない。使い捨ての `join_room` が、試行の待っている部屋に入ってしまうことがある。
+   - 途中で止まったときは、サーバーを起動し直してから次を実行する。ロビーに使い捨ての部屋が残っていることがある。
 2. `pwsh` で実行する。
    ```powershell
    cd docs\experiments
    pwsh -File .\rebuild-report.ps1 -Name r01-A-base -Trial C:\exp\trials\r01 -Persona personas\A.md -Model sonnet
    ```
-   - `-Trial` は、会話ログに使う試行のフォルダ。`record.json` がなければ、先に `records.py extract` で取り出す。
+   - `-Trial` は、会話ログに使う試行のフォルダ。会話が最後まで終わっていない試行（`conversation_completed` が false か、`timed_out` が true）だと止まる。`record.json` がなければ、先に `records.py extract` で取り出す。
    - `-Persona` は、報告を書く側のペルソナ。その試行に入っていたペルソナにする。
    - `-Name` には英数字とハイフンだけを使う。同じ名前は使い回せない。
    - `-Model` は、会話した試行と同じものにする。違うと止まる。
@@ -28,7 +29,7 @@
    - 最後の `result` がエラー（`is_error` が true か、`subtype` が `success` でない）。認証や利用枠のエラーも、エラー文を本文にした `result` で終わるため
    - 報告が空、ツールを呼んだ、展開したメモリーとは別のフォルダで起動した
 
-評価に渡すときは、試行のフォルダの代わりに `<Root>\reports\<Name>` を `records.py blind` に渡す（`RECORDS.md`）。同じ会話ログから作った報告が何本あっても、問い2で会話を見せるのは1回だけになる。
+評価に渡すときは、試行のフォルダの代わりに `<Root>\reports\<Name>` を `records.py blind` に渡す（`RECORDS.md`）。1つの紙に、元の試行のフォルダと作り直した報告のフォルダを混ぜて渡さない。元の報告は会話の直後に書かれていて、作り直した報告とは作り方が違うため（`DESIGN.md` 4節）。同じ会話ログから作った報告が何本あっても、問い2で会話を見せるのは1回だけになる。
 
 ## スクリプトがしていること
 | 処理 | 方法 | 理由 |

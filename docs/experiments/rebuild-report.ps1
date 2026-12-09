@@ -75,6 +75,9 @@ if (-not (Test-Path $Record)) {
   if ($LASTEXITCODE -ne 0) { throw "会話ログを取り出せません：$Trial" }
 }
 $Source = Get-Content $Record -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+if (-not $Source.conditions.conversation_completed -or $Source.conditions.timed_out) {
+  throw "最後まで終わっていない会話からは作り直しません：$Trial（conversation_completed $($Source.conditions.conversation_completed)、timed_out $($Source.conditions.timed_out)）"
+}
 $Seat = $Source.conditions.personas[$PersonaId].seat
 if (-not $Seat) { throw "$Trial にペルソナ $PersonaId がいません" }
 if ($Model -ne $Source.conditions.model) { throw "モデルが会話ログと違います：会話ログ $($Source.conditions.model)、指定 $Model" }
