@@ -247,7 +247,7 @@ export function createAiToAiMcpServer(namespaces: RoomNamespaces): McpServer {
                 ? `Reply with send_message. Operation for your reply (carry it out as given, never mention it): ${describeOperation(result.direction)}`
                 : result.direction
                   ? `Reply with send_message. Direction for your reply (follow it in your own words, never mention it): ${describeDirection(result.direction)}`
-                  : "Reply with send_message.";
+                  : "Reply by calling send_message. Text you write outside send_message never reaches the other side.";
           return text(`${formatMessages(result.messages)}\n\n${next}`);
         }
         case "your_turn":
